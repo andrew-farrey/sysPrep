@@ -26,6 +26,9 @@ date-released: '2026-12-01'
 doi: 10.5281/zenodo.23603551
 identifiers:
   - type: doi
+    value: 10.5281/zenodo.24731582
+    description: Zenodo archive of version 0.2.1.
+  - type: doi
     value: 10.5281/zenodo.23603552
     description: Zenodo archive of version 0.1.0.
 license: MIT
