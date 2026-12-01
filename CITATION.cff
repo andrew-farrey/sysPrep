@@ -22,7 +22,7 @@ abstract: >-
   out-of-state and non-residential visits. Methods were developed through
   applied drug overdose surveillance and cluster detection.
 version: 0.2.1
-date-released: '2026-11-30'
+date-released: '2026-12-01'
 doi: 10.5281/zenodo.23603551
 identifiers:
   - type: doi
