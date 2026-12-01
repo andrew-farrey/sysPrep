@@ -2,8 +2,11 @@
 
 ## Authors
 
-- **Andrew Farrey**. Author, maintainer.
+- **Andrew Farrey**. Author, maintainer, copyright holder.
   [](https://orcid.org/0000-0003-4279-0998)
+
+- **University of Kentucky**. Copyright holder.  
+  Copyright in work after version 0.1.0; see inst/COPYRIGHTS
 
 - **Centers for Disease Control and Prevention**. Funder.  
   Supported development since September 2026 in part; Cooperative

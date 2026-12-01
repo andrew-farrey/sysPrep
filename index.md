@@ -264,4 +264,6 @@ By contributing to this project, you agree to abide by its terms.
 
 ## License
 
-MIT © Andrew Farrey
+MIT © Andrew Farrey and University of Kentucky. Andrew Farrey holds the
+work through version 0.1.0 and the University of Kentucky holds all
+subsequent work (see `inst/COPYRIGHTS`).
