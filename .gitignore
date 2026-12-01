@@ -19,6 +19,7 @@ Rplots.pdf
 
 # Claude Code session state and development guides
 .claude/
+.context/
 CLAUDE.md
 **/CLAUDE.md
 

@@ -19,3 +19,5 @@
 ^\.superpowers$
 ^\.lintr$
 ^codecov\.yml$
+^\.context$
+^CRAN-SUBMISSION$

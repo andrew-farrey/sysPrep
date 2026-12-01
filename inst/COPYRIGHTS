@@ -1,0 +1,14 @@
+Copyright in sysPrep is held by Andrew Farrey and the University of Kentucky.
+The package is released under the MIT license (see LICENSE).
+
+Andrew Farrey holds copyright in the work through version 0.1.0, which he
+created as independent work.
+
+The University of Kentucky holds copyright in all subsequent work, that is,
+every change made after version 0.1.0 (released 2026-10-23). That development
+has been carried out in part with time funded under Kentucky AVERT (Centers
+for Disease Control and Prevention Cooperative Agreement 5 NU17CE010182-03-00).
+The changes are recorded in the package's git history
+(https://github.com/andrew-farrey/sysPrep).
+
+Both holders license the whole package under the MIT license.

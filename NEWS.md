@@ -6,6 +6,11 @@ accepts. Behavior changes are labeled below; read them before upgrading a
 pipeline. Version 0.2.0 was tagged on GitHub but never released or submitted
 to CRAN; sysPrep is not yet on CRAN.
 
+* **Copyright:** `Authors@R` now lists the University of Kentucky as a
+  copyright holder (`cph`) next to the author, `LICENSE` names both, and
+  `inst/COPYRIGHTS` states the split: the author holds the work through
+  version 0.1.0, the university all work after it. The license is unchanged
+  (MIT), and version 0.1.0 stays as released.
 * **Bug fix:** `classify_duplicates()` now accepts the record ID column spelled
   `c_biosense_id`, as its documentation already said. It looked the column up
   by its `janitor::clean_names()` form, `c_bio_sense_id` (the capital S in
