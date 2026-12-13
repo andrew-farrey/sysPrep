@@ -2324,13 +2324,8 @@ test_that("a linked pair and an in-record escalation are not reported as same-pu
   pulls <- make_flag_pulls()
   # visit A is in both pulls (linked); visit B escalates inside one ED record
   pulls$ed$HasBeenAdmitted[2] <- 1L
-  messages <- character()
-  withCallingHandlers(
-    link_encounters(pulls$ed, pulls$ip),
-    message = function(m) {
-      messages <<- c(messages, conditionMessage(m))
-      invokeRestart("muffleMessage")
-    }
+  messages <- testthat::capture_messages(
+    link_encounters(pulls$ed, pulls$ip)
   )
   expect_false(any(grepl("same pull", messages)))
 })

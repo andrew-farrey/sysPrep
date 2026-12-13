@@ -312,7 +312,7 @@ pair_mdt_timestamps <- function(ed_data, pc_split_list, use_mdt,
   }
 
   mdt_raw_list   <- as.character(ed_data[[mdt_col_str]])
-  n_classes_vec  <- vapply(pc_split_list, length, integer(1))
+  n_classes_vec  <- lengths(pc_split_list)
   mdt_split_list <- Map(parse_mdt_updates, mdt_raw_list, n_classes_vec)
 
   n_unparsed <- sum(mapply(
