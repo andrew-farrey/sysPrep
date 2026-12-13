@@ -92,7 +92,9 @@ link_encounters(
   `"prefer_admission"`, `"prefer_severity"`, or `"follow_severity"`.
   Only used when `return_format = "collapsed"`. Each entry replaces the
   built-in rule for that column; every other column keeps its rule (see
-  "Merge behavior").
+  "Merge behavior"). A name that matches no merged column of `ed_data`
+  (a misspelling, an absent column, or a `HasBeen_` flag) aborts rather
+  than being ignored.
 
 - merge_delimiter:
 
@@ -588,8 +590,9 @@ field, per row, in this priority:
     direct-admit record in the continuity-break artifact, or in the
     two-pull approach).
 
-3.  **`Date` + `Time`** (both required). Combined into a timestamp when
-    neither field above is present.
+3.  **`Date` + `Time`** (both required). Combined into a timestamp for
+    any row that neither field above could time, including a row whose
+    `C_Visit_Date_Time` is blank or cannot be parsed.
 
 If none of these fields are present (or none can be parsed) anywhere in
 the data, `link_encounters()` warns once and `.patient_class_sequence`

@@ -133,7 +133,9 @@ equivalents) to a merge strategy: one of <code>"concat"</code>, <code>"union_del
 <code>"prefer_informative"</code>, <code>"earliest"</code>, <code>"max"</code>, <code>"prefer_admission"</code>,
 <code>"prefer_severity"</code>, or <code>"follow_severity"</code>. Only used when
 <code>return_format = "collapsed"</code>. Each entry replaces the built-in rule for
-that column; every other column keeps its rule (see "Merge behavior").</p></dd>
+that column; every other column keeps its rule (see "Merge behavior").
+A name that matches no merged column of <code>ed_data</code> (a misspelling, an
+absent column, or a <code>HasBeen_</code> flag) aborts rather than being ignored.</p></dd>
 
 
 <dt id="arg-merge-delimiter">merge_delimiter<a class="anchor" aria-label="anchor" href="#arg-merge-delimiter"></a></dt>
@@ -600,7 +602,8 @@ differentiates classes across separate records sharing the same
 direct-admit record in the continuity-break artifact, or in the
 two-pull approach).</p></li>
 <li><p><strong><code>Date</code> + <code>Time</code></strong> (both required). Combined into a timestamp
-when neither field above is present.</p></li>
+for any row that neither field above could time, including a row whose
+<code>C_Visit_Date_Time</code> is blank or cannot be parsed.</p></li>
 </ol><p>If none of these fields are present (or none can be parsed) anywhere in
 the data, <code>link_encounters()</code> warns once and <code>.patient_class_sequence</code>
 falls back to alphabetical order for every episode. Classes whose

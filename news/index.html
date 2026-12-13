@@ -33,6 +33,19 @@
     </div>
 
     <div class="section level2">
+<h2 class="pkg-version" data-toc-text="development version" id="sysprep-development-version">sysPrep (development version)<a class="anchor" aria-label="anchor" href="#sysprep-development-version"></a></h2>
+<ul><li>
+<strong>Bug fix:</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> accepts a zero-row <code>ed_data</code> data frame and returns the inpatient visits as direct admits, instead of failing with “replacement has 1 row, data has 0”.</li>
+<li>
+<strong>Bug fix:</strong> a blank or unparseable <code>C_Visit_Date_Time</code> on one record no longer reverses <code>.patient_class_sequence</code>. <code>Date</code> + <code>Time</code> now times any row that <code>C_Patient_Class_MDT_Updates</code> and <code>C_Visit_Date_Time</code> could not, row by row, rather than only when <code>C_Visit_Date_Time</code> is absent from the data.</li>
+<li>
+<strong>Bug fix:</strong> two visits whose facility and visit keys join to the same <code>.episode_id</code> text (for example <code>St_Mary</code> + <code>1_2</code> and <code>St</code> + <code>Mary_1_2</code>) are no longer merged into one episode. Only a colliding id gets a numeric suffix; every other <code>.episode_id</code> is unchanged.</li>
+<li>
+<strong>Bug fix:</strong> with <code>follow_severity</code>, an episode whose death is named only by <code>C_Death</code> on one record now takes its companion fields (for example <code>Discharge_Disposition</code>) from that record, so they no longer read “Home” beside <code>DispositionCategory = "DECEASED"</code>. A record whose <code>DispositionCategory</code> is already <code>DECEASED</code> still takes precedence.</li>
+<li>
+<strong>Behavior change:</strong> a <code>merge_fields</code> name that matches no merged column (a misspelling, a column absent from <code>ed_data</code>, or a <code>HasBeen_</code> flag) now aborts instead of being silently ignored.</li>
+</ul></div>
+    <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="sysprep-021">sysPrep 0.2.1<a class="anchor" aria-label="anchor" href="#sysprep-021"></a></h2>
 <p>This release changes how <code><a href="../reference/link_encounters.html">link_encounters()</a></code> reconciles the two records of a linked episode, and fixes the record ID spelling <code><a href="../reference/classify_duplicates.html">classify_duplicates()</a></code> accepts. Behavior changes are labeled below; read them before upgrading a pipeline. Version 0.2.0 was tagged on GitHub but never released or submitted to CRAN; sysPrep is not yet on CRAN.</p>
 <ul><li>
