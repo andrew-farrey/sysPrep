@@ -69,15 +69,21 @@
 #'   `facility_counts` data frame. `outlier_method_label()` returns a character
 #'   vector the length of `x`.
 #' @keywords internal
-check_percentile_order <- function(percentile_low, percentile_high,
-                                   call = rlang::caller_env()) {
+check_percentile_order <- function(
+  percentile_low,
+  percentile_high,
+  call = rlang::caller_env()
+) {
   if (percentile_low >= percentile_high) {
     rlang::abort(
       c(
         "`percentile_low` must be less than `percentile_high`.",
         "x" = paste0(
-          "`percentile_low` is ", percentile_low,
-          " and `percentile_high` is ", percentile_high, "."
+          "`percentile_low` is ",
+          percentile_low,
+          " and `percentile_high` is ",
+          percentile_high,
+          "."
         )
       ),
       call = call
@@ -87,10 +93,13 @@ check_percentile_order <- function(percentile_low, percentile_high,
 }
 
 #' @rdname check_percentile_order
-resolve_review_date_col <- function(data, date_col_quo,
-                                    call = rlang::caller_env()) {
+resolve_review_date_col <- function(
+  data,
+  date_col_quo,
+  call = rlang::caller_env()
+) {
   use_time_norm <- !rlang::quo_is_null(date_col_quo)
-  date_col_str  <- NULL
+  date_col_str <- NULL
 
   if (use_time_norm) {
     date_col_sym <- capture_col_sym(date_col_quo, "date_col", call)
@@ -99,7 +108,9 @@ resolve_review_date_col <- function(data, date_col_quo,
     if (is.null(date_col_sym)) {
       rlang::warn(
         paste0(
-          "Date column `", date_col_str, "` not found in data. ",
+          "Date column `",
+          date_col_str,
+          "` not found in data. ",
           "Falling back to raw visit counts."
         )
       )
@@ -113,8 +124,13 @@ resolve_review_date_col <- function(data, date_col_quo,
 }
 
 #' @rdname check_percentile_order
-inform_review_defaults <- function(data, type_col_str, use_time_norm,
-                                   group_by_type, verbose) {
+inform_review_defaults <- function(
+  data,
+  type_col_str,
+  use_time_norm,
+  group_by_type,
+  verbose
+) {
   inform_if(
     verbose,
     paste0(
@@ -149,15 +165,20 @@ inform_review_defaults <- function(data, type_col_str, use_time_norm,
 }
 
 #' @rdname check_percentile_order
-count_facility_visits <- function(data, fac_col_str, type_col_str,
-                                  use_time_norm, date_col_str) {
+count_facility_visits <- function(
+  data,
+  fac_col_str,
+  type_col_str,
+  use_time_norm,
+  date_col_str
+) {
   group_vars <- c(fac_col_str, type_col_str)
 
   facility_counts <- data |>
     dplyr::group_by(dplyr::across(dplyr::all_of(group_vars))) |>
     dplyr::summarise(
       n_visits = dplyr::n(),
-      n_days   = if (use_time_norm) {
+      n_days = if (use_time_norm) {
         dplyr::n_distinct(.data[[date_col_str]], na.rm = TRUE)
       } else {
         NA_integer_
@@ -181,9 +202,16 @@ count_facility_visits <- function(data, fac_col_str, type_col_str,
 }
 
 #' @rdname check_percentile_order
-add_outlier_thresholds <- function(facility_counts, detect_col, type_col_str,
-                                   group_by_type, method, percentile_low,
-                                   percentile_high, iqr_multiplier) {
+add_outlier_thresholds <- function(
+  facility_counts,
+  detect_col,
+  type_col_str,
+  group_by_type,
+  method,
+  percentile_low,
+  percentile_high,
+  iqr_multiplier
+) {
   threshold_groups <- if (group_by_type) {
     dplyr::group_by(facility_counts, .data[[type_col_str]])
   } else {
@@ -195,7 +223,7 @@ add_outlier_thresholds <- function(facility_counts, detect_col, type_col_str,
 
   threshold_groups |>
     dplyr::mutate(
-      .pct_low  = if (needs_pct) {
+      .pct_low = if (needs_pct) {
         quantile(.data[[detect_col]], percentile_low, na.rm = TRUE)
       } else {
         NA_real_
@@ -205,18 +233,18 @@ add_outlier_thresholds <- function(facility_counts, detect_col, type_col_str,
       } else {
         NA_real_
       },
-      .q1       = if (needs_iqr) {
+      .q1 = if (needs_iqr) {
         quantile(.data[[detect_col]], 0.25, na.rm = TRUE)
       } else {
         NA_real_
       },
-      .q3       = if (needs_iqr) {
+      .q3 = if (needs_iqr) {
         quantile(.data[[detect_col]], 0.75, na.rm = TRUE)
       } else {
         NA_real_
       },
-      .iqr      = .q3 - .q1,
-      .iqr_low  = if (needs_iqr) .q1 - iqr_multiplier * .iqr else NA_real_,
+      .iqr = .q3 - .q1,
+      .iqr_low = if (needs_iqr) .q1 - iqr_multiplier * .iqr else NA_real_,
       .iqr_high = if (needs_iqr) .q3 + iqr_multiplier * .iqr else NA_real_
     ) |>
     dplyr::ungroup()
@@ -244,18 +272,20 @@ flag_outliers <- function(facility_counts, detect_col, method) {
       },
       .outlier_flag = .outlier_low | .outlier_high,
       .outlier_direction = dplyr::case_when(
-        .outlier_low  & .outlier_high ~ "both",
-        .outlier_low                  ~ "low",
-        .outlier_high                 ~ "high",
-        TRUE                          ~ NA_character_
+        .outlier_low & .outlier_high ~ "both",
+        .outlier_low ~ "low",
+        .outlier_high ~ "high",
+        TRUE ~ NA_character_
       ),
       # Which criterion fired, not which `method` was requested; the unused
       # method's thresholds are NA, so it can never fire under a single
       # method ----
       .outlier_method = outlier_method_label(
         .data[[detect_col]],
-        .data[[".pct_low"]], .data[[".pct_high"]],
-        .data[[".iqr_low"]], .data[[".iqr_high"]]
+        .data[[".pct_low"]],
+        .data[[".pct_high"]],
+        .data[[".iqr_low"]],
+        .data[[".iqr_high"]]
       )
     ) |>
     dplyr::select(
@@ -268,7 +298,7 @@ flag_outliers <- function(facility_counts, detect_col, method) {
 #' @rdname check_percentile_order
 outlier_method_label <- function(x, pct_low, pct_high, iqr_low, iqr_high) {
   by_percentile <- (x < pct_low | x > pct_high) %in% TRUE
-  by_iqr        <- (x < iqr_low | x > iqr_high) %in% TRUE
+  by_iqr <- (x < iqr_low | x > iqr_high) %in% TRUE
 
   label <- rep(NA_character_, length(x))
   label[by_iqr] <- "iqr"
@@ -293,10 +323,14 @@ arrange_review_result <- function(facility_counts, detect_col, return_format) {
 }
 
 #' @rdname check_percentile_order
-inform_review_summary <- function(facility_counts, method, group_by_type,
-                                  verbose) {
+inform_review_summary <- function(
+  facility_counts,
+  method,
+  group_by_type,
+  verbose
+) {
   n_flagged <- sum(facility_counts$.outlier_flag, na.rm = TRUE)
-  n_total   <- nrow(facility_counts)
+  n_total <- nrow(facility_counts)
 
   if (n_total == 0L) {
     inform_if(
@@ -307,10 +341,17 @@ inform_review_summary <- function(facility_counts, method, group_by_type,
     inform_if(
       verbose,
       paste0(
-        n_flagged, " of ", n_total, " facilities flagged as outliers (",
-        round(n_flagged / n_total * 100, 1), "%) ",
-        "using `method = \"", method, "\"`",
-        if (group_by_type) " within FacilityType groups" else "", "."
+        n_flagged,
+        " of ",
+        n_total,
+        " facilities flagged as outliers (",
+        round(n_flagged / n_total * 100, 1),
+        "%) ",
+        "using `method = \"",
+        method,
+        "\"`",
+        if (group_by_type) " within FacilityType groups" else "",
+        "."
       )
     )
   }

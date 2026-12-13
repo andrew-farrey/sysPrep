@@ -66,7 +66,7 @@ as_key_text <- function(x) {
   # NA ----
   if (is.numeric(x)) {
     value <- as.numeric(x)
-    text  <- sprintf("%.15g", value)
+    text <- sprintf("%.15g", value)
     whole <- is.finite(value) & value == trunc(value)
     text[whole] <- formatC(value[whole], format = "f", digits = 0L)
     text[is.na(x)] <- NA_character_
@@ -85,7 +85,7 @@ na_safe_group_id <- function(data, cols, row_id = NULL) {
   # facility 100 + visit "15" vs. facility 1001 + visit "5"). Written as an
   # escape, never a literal, so it stays visible to readers and linters.
   group_key <- do.call(paste, c(data[cols], list(sep = "\x1f")))
-  group_id  <- match(group_key, unique(group_key))
+  group_id <- match(group_key, unique(group_key))
 
   if (any(key_is_na)) {
     # Without `row_id` every NA-key row is its own record. With it, NA-key
@@ -103,13 +103,23 @@ na_safe_group_id <- function(data, cols, row_id = NULL) {
 }
 
 #' @rdname key_has_na_mask
-inform_na_key_rows <- function(n_na_key, fac_col_str, visit_col_str,
-                               inform_fn) {
-  if (n_na_key == 0L) return(invisible())
+inform_na_key_rows <- function(
+  n_na_key,
+  fac_col_str,
+  visit_col_str,
+  inform_fn
+) {
+  if (n_na_key == 0L) {
+    return(invisible())
+  }
   inform_fn(
     paste0(
-      n_na_key, " row(s) have a missing `", fac_col_str, "` or `",
-      visit_col_str, "` value and cannot be matched to any other row; ",
+      n_na_key,
+      " row(s) have a missing `",
+      fac_col_str,
+      "` or `",
+      visit_col_str,
+      "` value and cannot be matched to any other row; ",
       "each is treated as its own distinct visit rather than being ",
       "merged with other rows sharing the same missing value."
     )

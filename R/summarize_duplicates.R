@@ -1,4 +1,3 @@
-
 # summarize_duplicates() ----
 #' Summarize duplicate records in an ESSENCE data pull
 #'
@@ -73,34 +72,40 @@
 #' @seealso [classify_duplicates()] for mechanism-level classification;
 #'   [dedupe()] to remove duplicates after review.
 #' @export
-summarize_duplicates <- function(data,
-                                 facility_col = NULL,
-                                 visit_col    = Visit_ID,
-                                 verbose      = TRUE) {
-
+summarize_duplicates <- function(
+  data,
+  facility_col = NULL,
+  visit_col = Visit_ID,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_flag(verbose)
 
   # facility_col defaults to NULL (rather than a fixed column) so the
   # printed signature/Usage line doesn't misrepresent the smart default
   # below as a plain HospitalName default ----
-  facility_col_sym     <- capture_col_sym(rlang::enquo(facility_col))
+  facility_col_sym <- capture_col_sym(rlang::enquo(facility_col))
   facility_col_missing <- is.null(facility_col_sym)
 
   # Resolve column names ----
-  data_clean    <- clean_names_safe(data)
-  fac_col_str   <- resolve_facility_col_str(
-    data_clean, facility_col_sym, facility_col_missing
+  data_clean <- clean_names_safe(data)
+  fac_col_str <- resolve_facility_col_str(
+    data_clean,
+    facility_col_sym,
+    facility_col_missing
   )
   visit_col_str <- resolve_col_str(data_clean, rlang::ensym(visit_col))
 
   # Identify duplicate groups (facility x visit_col with n > 1) ----
-  groups       <- count_visit_row_groups(
-    data_clean, fac_col_str, visit_col_str, verbose
+  groups <- count_visit_row_groups(
+    data_clean,
+    fac_col_str,
+    visit_col_str,
+    verbose
   )
-  data_clean   <- groups$data
+  data_clean <- groups$data
   group_counts <- groups$counts
-  dup_groups   <- dplyr::filter(group_counts, n_rows > 1L)
+  dup_groups <- dplyr::filter(group_counts, n_rows > 1L)
 
   # Assemble and return ----
   structure(
@@ -109,16 +114,20 @@ summarize_duplicates <- function(data,
         dup_groups,
         dplyr::all_of(c(fac_col_str, visit_col_str))
       ),
-      by_facility   = dup_summary_by_facility(
-        data_clean, fac_col_str, dup_groups$.group_id
+      by_facility = dup_summary_by_facility(
+        data_clean,
+        fac_col_str,
+        dup_groups$.group_id
       ),
-      overall       = dup_summary_overall(
-        data_clean, group_counts, dup_groups
+      overall = dup_summary_overall(
+        data_clean,
+        group_counts,
+        dup_groups
       )
     ),
-    class        = "essence_dup_summary",
+    class = "essence_dup_summary",
     facility_col = fac_col_str,
-    visit_col    = visit_col_str
+    visit_col = visit_col_str
   )
 }
 
@@ -141,7 +150,8 @@ format.essence_dup_summary <- function(x, ...) {
     cli::cli_bullets(c(
       "*" = "Total rows in pull:             {x$overall$n_total_rows}",
       "*" = paste0(
-        "Unique visits (facility x ID):  ", "{x$overall$n_unique_visits}"
+        "Unique visits (facility x ID):  ",
+        "{x$overall$n_unique_visits}"
       ),
       "*" = paste0(
         "Duplicated Visit IDs:           ",

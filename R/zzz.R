@@ -1,4 +1,3 @@
-
 # .onAttach() ----
 # Displays a short startup message when the package is attached via
 # library()/require(). Uses .onAttach (not .onLoad) so the message only
@@ -17,7 +16,11 @@
   version <- utils::packageVersion(pkgname)
 
   packageStartupMessage(
-    "\u2b21 ", pkgname, " ", version, "\n\n",
+    "\u2b21 ",
+    pkgname,
+    " ",
+    version,
+    "\n\n",
     "Preprocessing methods for NSSP ESSENCE syndromic surveillance data.\n",
     "Development since September 2026 supported in part by CDC\n",
     "Cooperative Agreement 5 NU17CE010182-03-00; not an official\n",

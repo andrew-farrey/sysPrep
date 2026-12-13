@@ -1,4 +1,3 @@
-
 # Synthetic dataset documentation ----
 
 #' Synthetic raw ESSENCE-like ED visit data

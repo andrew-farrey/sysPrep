@@ -1,4 +1,3 @@
-
 # test-dedupe.R ----
 test_that("dedupe() returns one row per facility x visit_id by default", {
   data <- make_data_with_dups()
@@ -12,13 +11,19 @@ test_that("dedupe() returns one row per facility x visit_id by default", {
 test_that("dedupe() keep = 'first' retains first row in original order", {
   data <- make_data_with_dups()
   result <- dedupe(data, keep = "first")
-  expect_equal(nrow(result), dplyr::n_distinct(data$HospitalName, data$Visit_ID))
+  expect_equal(
+    nrow(result),
+    dplyr::n_distinct(data$HospitalName, data$Visit_ID)
+  )
 })
 
 test_that("dedupe() keep = 'last' retains last row", {
   data <- make_data_with_dups()
   result <- dedupe(data, keep = "last")
-  expect_equal(nrow(result), dplyr::n_distinct(data$HospitalName, data$Visit_ID))
+  expect_equal(
+    nrow(result),
+    dplyr::n_distinct(data$HospitalName, data$Visit_ID)
+  )
 })
 
 test_that("dedupe() keep = 'most_complete' retains row with fewest NAs", {
@@ -38,7 +43,11 @@ test_that("dedupe() keep = 'most_complete' retains row with fewest NAs", {
 
 test_that("dedupe() accepts post-clean_names() column names", {
   data <- janitor::clean_names(make_essence_data())
-  expect_no_error(dedupe(data, facility_col = hospital_name, visit_col = visit_id))
+  expect_no_error(dedupe(
+    data,
+    facility_col = hospital_name,
+    visit_col = visit_id
+  ))
 })
 
 test_that("dedupe() order_by + keep = 'most_complete' issues a warning", {
@@ -51,9 +60,9 @@ test_that("dedupe() order_by + keep = 'most_complete' issues a warning", {
 
 test_that("dedupe() order_by = Date retains the earliest-dated row with keep = 'first'", {
   base <- make_essence_data(n = 3L)
-  dup  <- base[1L, ] |> dplyr::mutate(Date = Date + 2L)
+  dup <- base[1L, ] |> dplyr::mutate(Date = Date + 2L)
   data <- dplyr::bind_rows(base, dup)
-  result  <- dedupe(data, order_by = Date, keep = "first")
+  result <- dedupe(data, order_by = Date, keep = "first")
   dup_row <- dplyr::filter(result, visit_id == base$Visit_ID[1L])
   expect_equal(dup_row$date, base$Date[1L])
 })
@@ -117,10 +126,13 @@ test_that("dedupe() groups by Hospital, not HospitalName, when a facility rename
   # producing a duplicate (hospital, visit) pair downstream wherever
   # Hospital is the real key (e.g. a database unique index).
   data <- tibble::tibble(
-    HospitalName      = c("Old Facility Name", "New Facility Name"),
-    Hospital          = c(1001L, 1001L),
-    Visit_ID          = c("V00000001", "V00000001"),
-    Arrived_Date_Time = as.POSIXct(c("2023-01-01 08:00:00", "2023-01-01 09:00:00"))
+    HospitalName = c("Old Facility Name", "New Facility Name"),
+    Hospital = c(1001L, 1001L),
+    Visit_ID = c("V00000001", "V00000001"),
+    Arrived_Date_Time = as.POSIXct(c(
+      "2023-01-01 08:00:00",
+      "2023-01-01 09:00:00"
+    ))
   )
   result <- dedupe(data, order_by = Arrived_Date_Time, keep = "last")
   expect_equal(nrow(result), 1L)
@@ -129,8 +141,11 @@ test_that("dedupe() groups by Hospital, not HospitalName, when a facility rename
 
 test_that("dedupe(keep = 'most_complete') keeps the most complete row, the first on a tie", {
   data <- tibble::tibble(
-    Hospital = 1L, Visit_ID = c("V1", "V1", "V1", "V2", "V2"),
-    a = c(NA, 1, 1, 1, 2), b = c(NA, NA, 2, NA, NA), id = 1:5
+    Hospital = 1L,
+    Visit_ID = c("V1", "V1", "V1", "V2", "V2"),
+    a = c(NA, 1, 1, 1, 2),
+    b = c(NA, NA, 2, NA, NA),
+    id = 1:5
   )
   result <- dedupe(data, keep = "most_complete")
   expect_equal(sort(result$id), c(3L, 4L))

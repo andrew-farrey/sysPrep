@@ -49,12 +49,22 @@
 #'   column) and `counts`. `dup_summary_by_facility()` and
 #'   `dup_summary_overall()` return tibbles.
 #' @keywords internal
-sort_for_dedupe <- function(data, facility_col, visit_col, order_by_quo, keep,
-                            call = rlang::caller_env()) {
-  if (rlang::quo_is_null(order_by_quo)) return(data)
+sort_for_dedupe <- function(
+  data,
+  facility_col,
+  visit_col,
+  order_by_quo,
+  keep,
+  call = rlang::caller_env()
+) {
+  if (rlang::quo_is_null(order_by_quo)) {
+    return(data)
+  }
 
   order_col <- resolve_col(
-    data, capture_col_sym(order_by_quo, "order_by", call), call = call
+    data,
+    capture_col_sym(order_by_quo, "order_by", call),
+    call = call
   )
 
   if (keep == "most_complete") {
@@ -76,11 +86,18 @@ sort_for_dedupe <- function(data, facility_col, visit_col, order_by_quo, keep,
 }
 
 #' @rdname sort_for_dedupe
-keep_group_rows <- function(data, fac_col_str, visit_col_str, keep,
-                            verbose = TRUE) {
+keep_group_rows <- function(
+  data,
+  fac_col_str,
+  visit_col_str,
+  keep,
+  verbose = TRUE
+) {
   n_na_key <- sum(key_has_na_mask(data, c(fac_col_str, visit_col_str)))
   inform_na_key_rows(
-    n_na_key, fac_col_str, visit_col_str,
+    n_na_key,
+    fac_col_str,
+    visit_col_str,
     function(...) inform_if(verbose, ...)
   )
 
@@ -113,43 +130,49 @@ keep_group_rows <- function(data, fac_col_str, visit_col_str, keep,
 }
 
 #' @rdname sort_for_dedupe
-count_visit_row_groups <- function(data_clean, fac_col_str, visit_col_str,
-                                   verbose = TRUE) {
+count_visit_row_groups <- function(
+  data_clean,
+  fac_col_str,
+  visit_col_str,
+  verbose = TRUE
+) {
   n_na_key <- sum(key_has_na_mask(data_clean, c(fac_col_str, visit_col_str)))
   inform_na_key_rows(
-    n_na_key, fac_col_str, visit_col_str,
+    n_na_key,
+    fac_col_str,
+    visit_col_str,
     function(...) inform_if(verbose, ...)
   )
 
   data_clean$.group_id <- na_safe_group_id(
-    data_clean, c(fac_col_str, visit_col_str)
+    data_clean,
+    c(fac_col_str, visit_col_str)
   )
 
   counts <- data_clean |>
     dplyr::group_by(.group_id) |>
     dplyr::summarise(
-      "{fac_col_str}"   := dplyr::first(.data[[fac_col_str]]),
+      "{fac_col_str}" := dplyr::first(.data[[fac_col_str]]),
       "{visit_col_str}" := dplyr::first(.data[[visit_col_str]]),
-      n_rows            = dplyr::n(),
-      .groups           = "drop"
+      n_rows = dplyr::n(),
+      .groups = "drop"
     )
 
   list(data = data_clean, counts = counts)
 }
 
 #' @rdname sort_for_dedupe
-dup_summary_by_facility <- function(data_clean, fac_col_str,
-                                    dup_group_ids) {
+dup_summary_by_facility <- function(data_clean, fac_col_str, dup_group_ids) {
   data_clean |>
     dplyr::group_by(.data[[fac_col_str]]) |>
     dplyr::summarise(
-      n_visits               = dplyr::n_distinct(.group_id),
+      n_visits = dplyr::n_distinct(.group_id),
       n_duplicated_visit_ids = dplyr::n_distinct(
         .group_id[.group_id %in% dup_group_ids]
       ),
-      n_excess_rows          = sum(.group_id %in% dup_group_ids) -
+      n_excess_rows = sum(.group_id %in% dup_group_ids) -
         n_duplicated_visit_ids,
-      pct_duplicated         = round(
+      pct_duplicated = round(
         n_duplicated_visit_ids / n_visits * 100,
         digits = 1
       ),
@@ -172,10 +195,10 @@ dup_summary_overall <- function(data_clean, group_counts, dup_groups) {
   }
 
   tibble::tibble(
-    n_total_rows           = nrow(data_clean),
-    n_unique_visits        = n_total_visits,
+    n_total_rows = nrow(data_clean),
+    n_unique_visits = n_total_visits,
     n_duplicated_visit_ids = nrow(dup_groups),
-    n_excess_rows          = sum(dup_groups$n_rows - 1L),
-    pct_duplicated         = pct_dup
+    n_excess_rows = sum(dup_groups$n_rows - 1L),
+    pct_duplicated = pct_dup
   )
 }

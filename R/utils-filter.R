@@ -65,16 +65,22 @@ apply_type_correction <- function(data, type_col_str, mask, fix_to) {
   dplyr::mutate(
     data,
     "{type_col_str}" := dplyr::if_else(
-      mask %in% TRUE, fix_to, .data[[type_col_str]]
+      mask %in% TRUE,
+      fix_to,
+      .data[[type_col_str]]
     )
   )
 }
 
 #' @rdname apply_type_correction
-resolve_facility_id_str <- function(id_col_sym, fix_facility_id_vector,
-                                    verbose, call = rlang::caller_env()) {
+resolve_facility_id_str <- function(
+  id_col_sym,
+  fix_facility_id_vector,
+  verbose,
+  call = rlang::caller_env()
+) {
   use_facility_id <- !is.null(id_col_sym)
-  id_col_str      <- if (use_facility_id) {
+  id_col_str <- if (use_facility_id) {
     rlang::as_string(id_col_sym)
   } else {
     NA_character_
@@ -107,8 +113,14 @@ resolve_facility_id_str <- function(id_col_sym, fix_facility_id_vector,
 }
 
 #' @rdname apply_type_correction
-correct_by_facility_id <- function(data, fac_col_str, type_col_str, id_col_str,
-                                   fix_facility_id_vector, fix_to) {
+correct_by_facility_id <- function(
+  data,
+  fac_col_str,
+  type_col_str,
+  id_col_str,
+  fix_facility_id_vector,
+  fix_to
+) {
   if (is.na(id_col_str) || is.null(fix_facility_id_vector)) {
     return(list(data = data, names = character(0)))
   }
@@ -117,18 +129,25 @@ correct_by_facility_id <- function(data, fac_col_str, type_col_str, id_col_str,
     as_key_text(fix_facility_id_vector)
 
   list(
-    data  = apply_type_correction(data, type_col_str, id_matched_rows, fix_to),
+    data = apply_type_correction(data, type_col_str, id_matched_rows, fix_to),
     names = unique(data[[fac_col_str]][id_matched_rows])
   )
 }
 
 #' @rdname apply_type_correction
-correct_by_facility_name <- function(data, fac_col_str, type_col_str,
-                                     fix_facility_type_vector, fix_to,
-                                     dry_run) {
-  if (is.null(fix_facility_type_vector)) return(data)
+correct_by_facility_name <- function(
+  data,
+  fac_col_str,
+  type_col_str,
+  fix_facility_type_vector,
+  fix_to,
+  dry_run
+) {
+  if (is.null(fix_facility_type_vector)) {
+    return(data)
+  }
 
-  matched   <- fix_facility_type_vector[
+  matched <- fix_facility_type_vector[
     fix_facility_type_vector %in% data[[fac_col_str]]
   ]
   unmatched <- setdiff(fix_facility_type_vector, matched)
@@ -147,35 +166,46 @@ correct_by_facility_name <- function(data, fac_col_str, type_col_str,
   }
 
   apply_type_correction(
-    data, type_col_str,
+    data,
+    type_col_str,
     data[[fac_col_str]] %in% fix_facility_type_vector,
     fix_to
   )
 }
 
 #' @rdname apply_type_correction
-correct_by_facility_regex <- function(data, fac_col_str, type_col_str,
-                                      fix_facility_type_regex,
-                                      already_corrected, fix_to) {
-  if (is.null(fix_facility_type_regex)) return(data)
+correct_by_facility_regex <- function(
+  data,
+  fac_col_str,
+  type_col_str,
+  fix_facility_type_regex,
+  already_corrected,
+  fix_to
+) {
+  if (is.null(fix_facility_type_regex)) {
+    return(data)
+  }
 
   # `str_detect()` returns NA for a missing facility name; `%in% TRUE` turns
   # that into "not matched", so such rows keep their original type instead of
   # having it overwritten with NA (and no NA is listed as a matched name) ----
-  to_correct <- (
-    !data[[fac_col_str]] %in% already_corrected &
-      stringr::str_detect(data[[fac_col_str]], fix_facility_type_regex)
-  ) %in% TRUE
+  to_correct <- (!data[[fac_col_str]] %in% already_corrected &
+    stringr::str_detect(data[[fac_col_str]], fix_facility_type_regex)) %in%
+    TRUE
 
   regex_matched <- unique(data[[fac_col_str]][to_correct])
 
-  if (length(regex_matched) == 0L) return(data)
+  if (length(regex_matched) == 0L) {
+    return(data)
+  }
 
   rlang::warn(
     paste0(
       length(regex_matched),
       " facility/facilities matched by `fix_facility_type_regex` ",
-      "and corrected to `", fix_to, "`:\n",
+      "and corrected to `",
+      fix_to,
+      "`:\n",
       paste0("  - ", regex_matched, collapse = "\n"),
       "\nConsider promoting these to `fix_facility_type_vector` or ",
       "`fix_facility_id_vector` for explicitness and reproducibility."
@@ -186,8 +216,14 @@ correct_by_facility_regex <- function(data, fac_col_str, type_col_str,
 }
 
 #' @rdname apply_type_correction
-preview_type_corrections <- function(data, fac_col_str, type_col_str,
-                                     id_col_str, use_facility_id, keep_types) {
+preview_type_corrections <- function(
+  data,
+  fac_col_str,
+  type_col_str,
+  id_col_str,
+  use_facility_id,
+  keep_types
+) {
   group_cols <- c(
     fac_col_str,
     if (use_facility_id) id_col_str else NULL,
@@ -199,8 +235,8 @@ preview_type_corrections <- function(data, fac_col_str, type_col_str,
     dplyr::group_by(dplyr::across(dplyr::all_of(group_cols))) |>
     dplyr::summarise(n_visits = dplyr::n(), .groups = "drop") |>
     dplyr::rename(
-      facility                = dplyr::all_of(fac_col_str),
-      original_facility_type  = .original_facility_type,
+      facility = dplyr::all_of(fac_col_str),
+      original_facility_type = .original_facility_type,
       corrected_facility_type = dplyr::all_of(type_col_str)
     )
 
@@ -216,15 +252,22 @@ preview_type_corrections <- function(data, fac_col_str, type_col_str,
 }
 
 #' @rdname apply_type_correction
-inform_dropped_types <- function(data, type_col_str, keep_types, verbose,
-                                 type_col_label = type_col_str) {
+inform_dropped_types <- function(
+  data,
+  type_col_str,
+  keep_types,
+  verbose,
+  type_col_label = type_col_str
+) {
   dropped_types <- setdiff(unique(data[[type_col_str]]), keep_types)
 
   if (length(dropped_types) > 0L) {
     inform_if(
       verbose,
       paste0(
-        "The following `", type_col_label, "` values are not in `keep_types` ",
+        "The following `",
+        type_col_label,
+        "` values are not in `keep_types` ",
         "and will be excluded:\n",
         paste0("  - ", dropped_types, collapse = "\n")
       )
@@ -233,8 +276,13 @@ inform_dropped_types <- function(data, type_col_str, keep_types, verbose,
 }
 
 #' @rdname apply_type_correction
-warn_if_no_rows <- function(data, result, type_col_str, keep_types,
-                            type_col_label = type_col_str) {
+warn_if_no_rows <- function(
+  data,
+  result,
+  type_col_str,
+  keep_types,
+  type_col_label = type_col_str
+) {
   if (nrow(result) > 0L) {
     return(invisible(NULL))
   }
@@ -271,9 +319,14 @@ warn_if_no_rows <- function(data, result, type_col_str, keep_types,
 
   rlang::warn(
     paste0(
-      "No rows remain after filtering. None of the `", type_col_label,
-      "` values in the data ", present_text, " is in `keep_types` (",
-      paste(keep_types, collapse = ", "), ").", case_hint
+      "No rows remain after filtering. None of the `",
+      type_col_label,
+      "` values in the data ",
+      present_text,
+      " is in `keep_types` (",
+      paste(keep_types, collapse = ", "),
+      ").",
+      case_hint
     )
   )
 }

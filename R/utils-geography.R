@@ -107,10 +107,16 @@
 #'   the geography columns written. `patient_geography()` returns the patient
 #'   column's values, or a single `NA` when the column is absent.
 #' @keywords internal
-validate_geography_cols <- function(verbose, do_region, do_zip,
-                                    region_col_str, hosp_region_col_str,
-                                    zip_col_str, hosp_zip_col_str,
-                                    check_zip_col = TRUE) {
+validate_geography_cols <- function(
+  verbose,
+  do_region,
+  do_zip,
+  region_col_str,
+  hosp_region_col_str,
+  zip_col_str,
+  hosp_zip_col_str,
+  check_zip_col = TRUE
+) {
   if (do_region) {
     if (is.null(hosp_region_col_str)) {
       inform_if(
@@ -138,10 +144,17 @@ validate_geography_cols <- function(verbose, do_region, do_zip,
 }
 
 #' @rdname validate_geography_cols
-resolve_geography_output_col <- function(new_col, data, overwrite,
-                                         reserved_col, arg_name,
-                                         call = rlang::caller_env()) {
-  if (is.null(new_col)) return(NULL)
+resolve_geography_output_col <- function(
+  new_col,
+  data,
+  overwrite,
+  reserved_col,
+  arg_name,
+  call = rlang::caller_env()
+) {
+  if (is.null(new_col)) {
+    return(NULL)
+  }
 
   check_string(new_col, arg = arg_name, call = call)
   output_col_str <- janitor::make_clean_names(new_col)
@@ -149,8 +162,13 @@ resolve_geography_output_col <- function(new_col, data, overwrite,
   if (identical(output_col_str, sub("^\\.", "", reserved_col))) {
     rlang::abort(
       paste0(
-        "`", arg_name, " = \"", new_col, "\"` collides with `",
-        reserved_col, "`, the bookkeeping column this function adds. ",
+        "`",
+        arg_name,
+        " = \"",
+        new_col,
+        "\"` collides with `",
+        reserved_col,
+        "`, the bookkeeping column this function adds. ",
         "Choose a different column name."
       ),
       call = call
@@ -160,9 +178,12 @@ resolve_geography_output_col <- function(new_col, data, overwrite,
   if (output_col_str %in% names(data) && !overwrite) {
     rlang::abort(
       paste0(
-        "Column `", output_col_str, "` already exists in `data`. Set ",
+        "Column `",
+        output_col_str,
+        "` already exists in `data`. Set ",
         "`overwrite = TRUE` to overwrite it, or choose a different `",
-        arg_name, "` value."
+        arg_name,
+        "` value."
       ),
       call = call
     )
@@ -172,22 +193,29 @@ resolve_geography_output_col <- function(new_col, data, overwrite,
 }
 
 #' @rdname validate_geography_cols
-assign_geography_reassignment <- function(data, do_region, do_zip,
-                                          region_col_str, hosp_region_col_str,
-                                          zip_col_str, hosp_zip_col_str,
-                                          region_output_col_str,
-                                          zip_output_col_str,
-                                          region_target_exists,
-                                          zip_target_exists,
-                                          preserve_original_geographies,
-                                          mask) {
-
+assign_geography_reassignment <- function(
+  data,
+  do_region,
+  do_zip,
+  region_col_str,
+  hosp_region_col_str,
+  zip_col_str,
+  hosp_zip_col_str,
+  region_output_col_str,
+  zip_output_col_str,
+  region_target_exists,
+  zip_target_exists,
+  preserve_original_geographies,
+  mask
+) {
   if (preserve_original_geographies) {
     if (region_target_exists) {
       data <- dplyr::mutate(
         data,
         original_region = dplyr::if_else(
-          mask, .data[[region_output_col_str]], NA
+          mask,
+          .data[[region_output_col_str]],
+          NA
         )
       )
     }
@@ -195,7 +223,9 @@ assign_geography_reassignment <- function(data, do_region, do_zip,
       data <- dplyr::mutate(
         data,
         original_zip_code = dplyr::if_else(
-          mask, .data[[zip_output_col_str]], NA
+          mask,
+          .data[[zip_output_col_str]],
+          NA
         )
       )
     }
@@ -208,7 +238,9 @@ assign_geography_reassignment <- function(data, do_region, do_zip,
     data <- dplyr::mutate(
       data,
       "{region_output_col_str}" := dplyr::if_else(
-        mask, .data[[hosp_region_col_str]], !!keep_region
+        mask,
+        .data[[hosp_region_col_str]],
+        !!keep_region
       )
     )
   }
@@ -218,7 +250,9 @@ assign_geography_reassignment <- function(data, do_region, do_zip,
     data <- dplyr::mutate(
       data,
       "{zip_output_col_str}" := dplyr::if_else(
-        mask, .data[[hosp_zip_col_str]], !!keep_zip
+        mask,
+        .data[[hosp_zip_col_str]],
+        !!keep_zip
       )
     )
   }
@@ -232,24 +266,35 @@ patient_geography <- function(data, col_str) {
 }
 
 #' @rdname validate_geography_cols
-resolve_geography_sources <- function(data, region_sym, hosp_region_sym,
-                                      zip_sym, hosp_zip_sym) {
+resolve_geography_sources <- function(
+  data,
+  region_sym,
+  hosp_region_sym,
+  zip_sym,
+  hosp_zip_sym
+) {
   resolve_str <- function(sym) {
     as_string_or_null(resolve_col_optional(data, sym))
   }
 
   list(
-    region      = resolve_str(region_sym),
+    region = resolve_str(region_sym),
     hosp_region = resolve_str(hosp_region_sym),
-    zip         = resolve_str(zip_sym),
-    hosp_zip    = resolve_str(hosp_zip_sym)
+    zip = resolve_str(zip_sym),
+    hosp_zip = resolve_str(hosp_zip_sym)
   )
 }
 
 #' @rdname validate_geography_cols
-resolve_geography_outputs <- function(data, flags, new_region_col, new_zip_col,
-                                      overwrite, reserved_col,
-                                      call = rlang::caller_env()) {
+resolve_geography_outputs <- function(
+  data,
+  flags,
+  new_region_col,
+  new_zip_col,
+  overwrite,
+  reserved_col,
+  call = rlang::caller_env()
+) {
   # Aborts on a reserved-name collision, or on an existing-column collision
   # unless overwrite = TRUE. By default new_region_col/new_zip_col name new
   # columns, leaving region_col/zip_col untouched; passing the source
@@ -258,13 +303,21 @@ resolve_geography_outputs <- function(data, flags, new_region_col, new_zip_col,
   list(
     region = if (flags$do_region) {
       resolve_geography_output_col(
-        new_region_col, data, overwrite, reserved_col, "new_region_col",
+        new_region_col,
+        data,
+        overwrite,
+        reserved_col,
+        "new_region_col",
         call = call
       )
     },
     zip = if (flags$do_zip) {
       resolve_geography_output_col(
-        new_zip_col, data, overwrite, reserved_col, "new_zip_col",
+        new_zip_col,
+        data,
+        overwrite,
+        reserved_col,
+        "new_zip_col",
         call = call
       )
     }
@@ -272,20 +325,32 @@ resolve_geography_outputs <- function(data, flags, new_region_col, new_zip_col,
 }
 
 #' @rdname validate_geography_cols
-reassign_geography <- function(data, flags, sources, outputs,
-                               preserve_original_geographies, mask) {
+reassign_geography <- function(
+  data,
+  flags,
+  sources,
+  outputs,
+  preserve_original_geographies,
+  mask
+) {
   region_target_exists <- flags$do_region &&
     outputs$region %in% names(data)
-  zip_target_exists    <- flags$do_zip && outputs$zip %in% names(data)
+  zip_target_exists <- flags$do_zip && outputs$zip %in% names(data)
 
   # Preserve original geographies (only meaningful when the target already
   # held a value, i.e. overwrite = TRUE was used) and reassign ----
   assign_geography_reassignment(
-    data, flags$do_region, flags$do_zip,
-    sources$region, sources$hosp_region,
-    sources$zip, sources$hosp_zip,
-    outputs$region, outputs$zip,
-    region_target_exists, zip_target_exists,
+    data,
+    flags$do_region,
+    flags$do_zip,
+    sources$region,
+    sources$hosp_region,
+    sources$zip,
+    sources$hosp_zip,
+    outputs$region,
+    outputs$zip,
+    region_target_exists,
+    zip_target_exists,
     preserve_original_geographies,
     mask = mask
   )
@@ -295,17 +360,26 @@ reassign_geography <- function(data, flags, sources, outputs,
 warn_site_without_region_match <- function(data, region_col_str, site) {
   site_prefix <- paste0(site, "_")
 
-  if (nrow(data) > 0L &&
-        !any(startsWith(as.character(data[[region_col_str]]), site_prefix),
-             na.rm = TRUE)) {
+  if (
+    nrow(data) > 0L &&
+      !any(
+        startsWith(as.character(data[[region_col_str]]), site_prefix),
+        na.rm = TRUE
+      )
+  ) {
     rlang::warn(
       c(
         paste0(
-          "No `", region_col_str, "` value begins with `", site_prefix,
+          "No `",
+          region_col_str,
+          "` value begins with `",
+          site_prefix,
           "`, so every visit will be treated as out-of-state."
         ),
         "i" = paste0(
-          "Check that `site` (currently \"", site, "\") matches the prefix ",
+          "Check that `site` (currently \"",
+          site,
+          "\") matches the prefix ",
           "of your ESSENCE Region values; it is case-sensitive."
         )
       )
@@ -332,8 +406,8 @@ flag_out_of_state <- function(data, region_col_str, site) {
 #' @rdname validate_geography_cols
 inform_treating_result <- function(data, outputs, verbose) {
   n_reassigned <- sum(data$.out_of_state, na.rm = TRUE)
-  n_total      <- nrow(data)
-  output_cols  <- c(outputs$region, outputs$zip)
+  n_total <- nrow(data)
+  output_cols <- c(outputs$region, outputs$zip)
 
   if (n_total == 0L) {
     inform_if(
@@ -344,10 +418,16 @@ inform_treating_result <- function(data, outputs, verbose) {
     inform_if(
       verbose,
       paste0(
-        n_reassigned, " of ", n_total, " visits (",
-        round(n_reassigned / n_total * 100, 1), "%) ",
+        n_reassigned,
+        " of ",
+        n_total,
+        " visits (",
+        round(n_reassigned / n_total * 100, 1),
+        "%) ",
         "identified as out-of-state or OTHER_REGION and assigned treating ",
-        "facility geography in `", paste(output_cols, collapse = "`/`"), "`."
+        "facility geography in `",
+        paste(output_cols, collapse = "`/`"),
+        "`."
       )
     )
   }
@@ -366,8 +446,11 @@ inform_facility_result <- function(data, outputs, verbose) {
     inform_if(
       verbose,
       paste0(
-        "Facility geography applied to all ", nrow(data), " visits in `",
-        paste(output_cols, collapse = "`/`"), "`."
+        "Facility geography applied to all ",
+        nrow(data),
+        " visits in `",
+        paste(output_cols, collapse = "`/`"),
+        "`."
       )
     )
   }

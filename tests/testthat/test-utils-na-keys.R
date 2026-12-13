@@ -17,7 +17,7 @@ test_that("na_safe_group_id() never merges two rows that both have a missing key
   # a missing value means the row's true identity is unknown, not
   # confirmed to match.
   data <- tibble::tibble(
-    fac   = c(1, 1, 1, 1),
+    fac = c(1, 1, 1, 1),
     visit = c(NA, NA, "V1", NA)
   )
   result <- na_safe_group_id(data, c("fac", "visit"))

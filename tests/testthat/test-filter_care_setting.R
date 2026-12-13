@@ -1,4 +1,3 @@
-
 # test-filter_care_setting.R ----
 make_mixed_facility_data <- function() {
   d <- make_essence_data(n = 15L)
@@ -14,7 +13,9 @@ make_mixed_facility_data <- function() {
 test_that("filter_care_setting() removes non-ED facility types", {
   data <- make_mixed_facility_data()
   result <- filter_care_setting(data)
-  expect_false(any(result$facility_type %in% c("Primary Care", "Medical Specialty")))
+  expect_false(any(
+    result$facility_type %in% c("Primary Care", "Medical Specialty")
+  ))
 })
 
 test_that("filter_care_setting() retains Emergency Care rows", {
@@ -22,8 +23,12 @@ test_that("filter_care_setting() retains Emergency Care rows", {
   result <- filter_care_setting(data)
   expect_true(all(
     result$facility_type %in%
-      c("emergency_care", "inpatient_practice_setting",
-        "Emergency Care", "Inpatient Practice Setting")
+      c(
+        "emergency_care",
+        "inpatient_practice_setting",
+        "Emergency Care",
+        "Inpatient Practice Setting"
+      )
   ))
 })
 
@@ -48,7 +53,8 @@ test_that("filter_care_setting() fix_facility_type_vector corrects FSED type", {
   expect_gt(nrow(result), 0L)
   # FSED should be retained (corrected to Emergency Care)
   expect_true(
-    "hillside_fsed" %in% result$hospital_name |
+    "hillside_fsed" %in%
+      result$hospital_name |
       "Hillside FSED" %in% result$hospital_name
   )
 })
@@ -127,7 +133,7 @@ test_that("filter_care_setting() warns on unmatched fix_facility_type_vector nam
     filter_care_setting(
       data,
       fix_facility_type_vector = "Nonexistent FSED",
-      dry_run                  = TRUE
+      dry_run = TRUE
     ),
     "not found in data"
   )
@@ -171,7 +177,7 @@ test_that("filter_care_setting() clean_names = FALSE keeps the input's column na
 test_that("filter_care_setting() leaves a row with a missing facility name unchanged under a regex correction", {
   data <- tibble::tibble(
     HospitalName = c("Hillside FSED", NA, "General"),
-    Hospital     = c(1L, 2L, 3L),
+    Hospital = c(1L, 2L, 3L),
     FacilityType = c("Urgent Care", "Emergency Care", "Emergency Care")
   )
   expect_warning(
@@ -203,7 +209,11 @@ test_that("filter_care_setting() warns on empty result regardless of verbose", {
 test_that("filter_care_setting() fix_facility_id_vector corrects matching facility type", {
   data <- make_essence_data(n = 10L) |>
     dplyr::mutate(
-      FacilityType = dplyr::if_else(Hospital == 1001L, "Urgent Care", FacilityType)
+      FacilityType = dplyr::if_else(
+        Hospital == 1001L,
+        "Urgent Care",
+        FacilityType
+      )
     )
   result <- filter_care_setting(data, fix_facility_id_vector = 1001L)
   expect_true(all(
@@ -215,7 +225,11 @@ test_that("filter_care_setting() fix_facility_id_vector corrects matching facili
 test_that("filter_care_setting() fix_facility_id_vector accepts character IDs matching numeric column", {
   data <- make_essence_data(n = 10L) |>
     dplyr::mutate(
-      FacilityType = dplyr::if_else(Hospital == 1001L, "Urgent Care", FacilityType)
+      FacilityType = dplyr::if_else(
+        Hospital == 1001L,
+        "Urgent Care",
+        FacilityType
+      )
     )
   result <- filter_care_setting(data, fix_facility_id_vector = "1001")
   expect_gt(nrow(dplyr::filter(result, hospital == 1001L)), 0L)
@@ -224,7 +238,8 @@ test_that("filter_care_setting() fix_facility_id_vector accepts character IDs ma
 test_that("filter_care_setting() matches round numeric IDs against text Hospital values", {
   # as.character(100000) is "1e+05", which would not equal "100000"
   data <- tibble::tibble(
-    HospitalName = c("A", "B"), Hospital = c("100000", "300000"),
+    HospitalName = c("A", "B"),
+    Hospital = c("100000", "300000"),
     FacilityType = "Urgent Care"
   )
   result <- suppressMessages(
@@ -259,8 +274,16 @@ test_that("filter_care_setting() aborts when fix_facility_id_vector supplied but
 test_that("filter_care_setting() excludes ID-corrected facility from regex candidate warning", {
   data <- make_essence_data(n = 10L) |>
     dplyr::mutate(
-      HospitalName = dplyr::if_else(Hospital == 1001L, "Metro FSED", HospitalName),
-      FacilityType = dplyr::if_else(Hospital == 1001L, "Urgent Care", FacilityType)
+      HospitalName = dplyr::if_else(
+        Hospital == 1001L,
+        "Metro FSED",
+        HospitalName
+      ),
+      FacilityType = dplyr::if_else(
+        Hospital == 1001L,
+        "Urgent Care",
+        FacilityType
+      )
     )
   # Only the ID-corrected facility's name matches "FSED"; if the exclusion
   # logic works, already_corrected removes it as a regex candidate entirely,
@@ -269,7 +292,7 @@ test_that("filter_care_setting() excludes ID-corrected facility from regex candi
     result <- suppressMessages(
       filter_care_setting(
         data,
-        fix_facility_id_vector  = 1001L,
+        fix_facility_id_vector = 1001L,
         fix_facility_type_regex = "FSED"
       )
     )

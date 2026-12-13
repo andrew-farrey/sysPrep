@@ -1,4 +1,3 @@
-
 # review_facility_ed_visits() ----
 #' Review facility ED visit counts for data quality assessment
 #'
@@ -122,19 +121,20 @@
 #' @seealso [filter_care_setting()] for removing non-ED facilities before
 #'   review.
 #' @export
-review_facility_ed_visits <- function(data,
-                                      facility_col = NULL,
-                                      facility_type_col = FacilityType,
-                                      date_col = NULL,
-                                      method = c("percentile", "iqr", "both"),
-                                      percentile_low = 0.05,
-                                      percentile_high = 0.95,
-                                      iqr_multiplier = 1.5,
-                                      group_by_type = FALSE,
-                                      return_format = c("outliers_only", "all"),
-                                      clean_names = TRUE,
-                                      verbose = TRUE) {
-
+review_facility_ed_visits <- function(
+  data,
+  facility_col = NULL,
+  facility_type_col = FacilityType,
+  date_col = NULL,
+  method = c("percentile", "iqr", "both"),
+  percentile_low = 0.05,
+  percentile_high = 0.95,
+  iqr_multiplier = 1.5,
+  group_by_type = FALSE,
+  return_format = c("outliers_only", "all"),
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_number(percentile_low, lower = 0, upper = 1)
   check_number(percentile_high, lower = 0, upper = 1)
@@ -147,39 +147,54 @@ review_facility_ed_visits <- function(data,
   # facility_col defaults to NULL (rather than a fixed column) so the
   # printed signature/Usage line doesn't misrepresent the smart default
   # below as a plain HospitalName default ----
-  facility_col_sym     <- capture_col_sym(rlang::enquo(facility_col))
+  facility_col_sym <- capture_col_sym(rlang::enquo(facility_col))
   facility_col_missing <- is.null(facility_col_sym)
 
-  method        <- rlang::arg_match(method)
+  method <- rlang::arg_match(method)
   return_format <- rlang::arg_match(return_format)
 
   # Normalize names and resolve the columns ----
   original_names <- names(data)
-  data           <- clean_names_safe(data)
-  name_map       <- input_name_map(original_names, names(data))
+  data <- clean_names_safe(data)
+  name_map <- input_name_map(original_names, names(data))
 
-  fac_col_str  <- resolve_facility_col_str(
-    data, facility_col_sym, facility_col_missing
+  fac_col_str <- resolve_facility_col_str(
+    data,
+    facility_col_sym,
+    facility_col_missing
   )
   type_col_str <- resolve_col_str(data, rlang::ensym(facility_type_col))
 
-  date_info  <- resolve_review_date_col(data, rlang::enquo(date_col))
+  date_info <- resolve_review_date_col(data, rlang::enquo(date_col))
   use_time_norm <- date_info$use_time_norm
 
   inform_review_defaults(
-    data, type_col_str, use_time_norm, group_by_type, verbose
+    data,
+    type_col_str,
+    use_time_norm,
+    group_by_type,
+    verbose
   )
 
   # Count visits, set thresholds, flag outliers ----
   facility_counts <- count_facility_visits(
-    data, fac_col_str, type_col_str, use_time_norm, date_info$date_col_str
+    data,
+    fac_col_str,
+    type_col_str,
+    use_time_norm,
+    date_info$date_col_str
   )
   detect_col <- if (use_time_norm) "visits_per_day" else "n_visits"
 
   facility_counts <- facility_counts |>
     add_outlier_thresholds(
-      detect_col, type_col_str, group_by_type, method,
-      percentile_low, percentile_high, iqr_multiplier
+      detect_col,
+      type_col_str,
+      group_by_type,
+      method,
+      percentile_low,
+      percentile_high,
+      iqr_multiplier
     ) |>
     flag_outliers(detect_col, method)
 

@@ -30,8 +30,11 @@ is_scalar_number <- function(x) {
 }
 
 #' @rdname is_scalar_number
-check_data_frame <- function(x, arg = rlang::caller_arg(x),
-                             call = rlang::caller_env()) {
+check_data_frame <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   if (!is.data.frame(x)) {
     rlang::abort(
       c(
@@ -45,14 +48,24 @@ check_data_frame <- function(x, arg = rlang::caller_arg(x),
 }
 
 #' @rdname is_scalar_number
-check_flag <- function(x, arg = rlang::caller_arg(x),
-                       call = rlang::caller_env()) {
+check_flag <- function(
+  x,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   if (!is.logical(x) || length(x) != 1L || is.na(x)) {
     rlang::abort(
       c(
         paste0("`", arg, "` must be `TRUE` or `FALSE`."),
-        "x" = paste0("`", arg, "` is of class `", class(x)[1L],
-                     "` and length ", length(x), ".")
+        "x" = paste0(
+          "`",
+          arg,
+          "` is of class `",
+          class(x)[1L],
+          "` and length ",
+          length(x),
+          "."
+        )
       ),
       call = call
     )
@@ -61,15 +74,28 @@ check_flag <- function(x, arg = rlang::caller_arg(x),
 }
 
 #' @rdname is_scalar_number
-check_string <- function(x, allow_null = FALSE, arg = rlang::caller_arg(x),
-                         call = rlang::caller_env()) {
-  if (allow_null && is.null(x)) return(invisible(x))
+check_string <- function(
+  x,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (allow_null && is.null(x)) {
+    return(invisible(x))
+  }
   if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x)) {
     rlang::abort(
       c(
         paste0("`", arg, "` must be a single, non-empty character string."),
-        "x" = paste0("`", arg, "` is of class `", class(x)[1L],
-                     "` and length ", length(x), ".")
+        "x" = paste0(
+          "`",
+          arg,
+          "` is of class `",
+          class(x)[1L],
+          "` and length ",
+          length(x),
+          "."
+        )
       ),
       call = call
     )
@@ -78,15 +104,22 @@ check_string <- function(x, allow_null = FALSE, arg = rlang::caller_arg(x),
 }
 
 #' @rdname is_scalar_number
-check_character <- function(x, allow_null = FALSE,
-                            arg = rlang::caller_arg(x),
-                            call = rlang::caller_env()) {
-  if (allow_null && is.null(x)) return(invisible(x))
+check_character <- function(
+  x,
+  allow_null = FALSE,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
+  if (allow_null && is.null(x)) {
+    return(invisible(x))
+  }
   if (!is.character(x) || anyNA(x)) {
     rlang::abort(
       c(
         paste0(
-          "`", arg, "` must be a character vector with no missing values."
+          "`",
+          arg,
+          "` must be a character vector with no missing values."
         ),
         "x" = paste0("`", arg, "` is of class `", class(x)[1L], "`.")
       ),
@@ -97,18 +130,31 @@ check_character <- function(x, allow_null = FALSE,
 }
 
 #' @rdname is_scalar_number
-check_number <- function(x, lower = -Inf, upper = Inf,
-                         arg = rlang::caller_arg(x),
-                         call = rlang::caller_env()) {
+check_number <- function(
+  x,
+  lower = -Inf,
+  upper = Inf,
+  arg = rlang::caller_arg(x),
+  call = rlang::caller_env()
+) {
   if (!is_scalar_number(x) || x < lower || x > upper) {
     rlang::abort(
       c(
         paste0(
-          "`", arg, "` must be a single number between ", lower, " and ",
-          upper, " (inclusive)."
+          "`",
+          arg,
+          "` must be a single number between ",
+          lower,
+          " and ",
+          upper,
+          " (inclusive)."
         ),
         "x" = paste0(
-          "`", arg, "` is `", paste(format(x), collapse = ", "), "`."
+          "`",
+          arg,
+          "` is `",
+          paste(format(x), collapse = ", "),
+          "`."
         )
       ),
       call = call

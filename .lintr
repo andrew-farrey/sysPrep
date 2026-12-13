@@ -1,6 +1,9 @@
-linters: linters_with_defaults(line_length_linter(80L))
+linters: linters_with_defaults(
+    line_length_linter(80L),
+    indentation_linter = NULL
+  )
 exclusions: list(
-    "R/link_encounters.R" = 360L,
+    "R/link_encounters.R" = 359L,
     "data-raw",
     "tests/testthat"
   )

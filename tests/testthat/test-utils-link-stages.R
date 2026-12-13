@@ -24,7 +24,10 @@ test_that("split_patient_class_list() maps NA and empty values to a single NA", 
 test_that("pair_mdt_timestamps() returns NA per class when MDT updates are unused", {
   pc_split <- list(c("E", "I"), "E")
   result <- pair_mdt_timestamps(
-    data.frame(x = 1:2), pc_split, use_mdt = FALSE, mdt_col_str = NA_character_
+    data.frame(x = 1:2),
+    pc_split,
+    use_mdt = FALSE,
+    mdt_col_str = NA_character_
   )
   expect_identical(result, list(c(NA_character_, NA_character_), NA_character_))
 })
@@ -34,7 +37,10 @@ test_that("pair_mdt_timestamps() pairs each position with its timestamp", {
     mdt = "{1};2026-06-19 16:00:06.000;|{2};2026-06-19 17:55:10.000;"
   )
   result <- pair_mdt_timestamps(
-    ed, list(c("E", "I")), use_mdt = TRUE, mdt_col_str = "mdt"
+    ed,
+    list(c("E", "I")),
+    use_mdt = TRUE,
+    mdt_col_str = "mdt"
   )
   expect_identical(
     result[[1L]],
@@ -46,7 +52,10 @@ test_that("pair_mdt_timestamps() warns once about unparseable updates", {
   ed <- data.frame(mdt = c("garbage", "{1};2026-06-19 16:00:06.000;"))
   expect_warning(
     pair_mdt_timestamps(
-      ed, list("E", "E"), use_mdt = TRUE, mdt_col_str = "mdt"
+      ed,
+      list("E", "E"),
+      use_mdt = TRUE,
+      mdt_col_str = "mdt"
     ),
     "1 row(s) had a non-empty",
     fixed = TRUE

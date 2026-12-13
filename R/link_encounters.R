@@ -1,4 +1,3 @@
-
 # link_encounters() ----
 #' Link ED and inpatient admission records into unified care episodes
 #'
@@ -571,17 +570,18 @@
 #'   [filter_care_setting()] for care setting filtering;
 #'   [assign_treating_geography()] for geography attribution.
 #' @export
-link_encounters <- function(ed_data,
-                            inpatient_admission_data,
-                            facility_col = NULL,
-                            visit_col = Visit_ID,
-                            fallback_visit_col = NULL,
-                            merge_fields = NULL,
-                            merge_delimiter = ";",
-                            return_format = c("collapsed", "long"),
-                            clean_names = TRUE,
-                            verbose = TRUE) {
-
+link_encounters <- function(
+  ed_data,
+  inpatient_admission_data,
+  facility_col = NULL,
+  visit_col = Visit_ID,
+  fallback_visit_col = NULL,
+  merge_fields = NULL,
+  merge_delimiter = ";",
+  return_format = c("collapsed", "long"),
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(ed_data)
   check_flag(clean_names)
   check_flag(verbose)
@@ -590,7 +590,7 @@ link_encounters <- function(ed_data,
   # facility_col defaults to NULL (rather than a fixed column) so the
   # printed signature/Usage line doesn't misrepresent the smart default
   # below as a plain HospitalName default ----
-  facility_col_sym     <- capture_col_sym(rlang::enquo(facility_col))
+  facility_col_sym <- capture_col_sym(rlang::enquo(facility_col))
   facility_col_missing <- is.null(facility_col_sym)
 
   check_inpatient_admission_data(
@@ -608,8 +608,8 @@ link_encounters <- function(ed_data,
 
   # Normalize ed_data and resolve the key columns ----
   original_names <- names(ed_data)
-  ed_data        <- clean_names_safe(ed_data)
-  name_map       <- c(
+  ed_data <- clean_names_safe(ed_data)
+  name_map <- c(
     input_name_map(original_names, names(ed_data)),
     input_name_map(
       names(inpatient_admission_data),
@@ -617,11 +617,13 @@ link_encounters <- function(ed_data,
     )
   )
   facility_col <- resolve_facility_col(
-    ed_data, facility_col_sym, facility_col_missing
+    ed_data,
+    facility_col_sym,
+    facility_col_missing
   )
-  visit_col    <- resolve_col(ed_data, rlang::ensym(visit_col))
+  visit_col <- resolve_col(ed_data, rlang::ensym(visit_col))
 
-  fac_col_str   <- rlang::as_string(facility_col)
+  fac_col_str <- rlang::as_string(facility_col)
   visit_col_str <- rlang::as_string(visit_col)
 
   # fallback_visit_col defaults to NULL: a row missing visit_col is only
@@ -629,9 +631,10 @@ link_encounters <- function(ed_data,
   # names one; see Details' "Split episodes with a missing visit_col on
   # both sides" section ----
   fallback_col_sym <- capture_col_sym(
-    rlang::enquo(fallback_visit_col), "fallback_visit_col"
+    rlang::enquo(fallback_visit_col),
+    "fallback_visit_col"
   )
-  has_fallback     <- !is.null(fallback_col_sym)
+  has_fallback <- !is.null(fallback_col_sym)
   fallback_col_str <- if (has_fallback) {
     resolve_col_str(ed_data, fallback_col_sym)
   } else {
@@ -642,12 +645,12 @@ link_encounters <- function(ed_data,
   # numeric meaning; hold them as text in both pulls so a number in one and
   # text in the other still link ----
   text_cols <- c(fac_col_str, visit_col_str, fallback_col_str)
-  ed_data   <- as_text_cols(ed_data, text_cols)
+  ed_data <- as_text_cols(ed_data, text_cols)
 
   # Tag every source record, so rows expanded from one record (one per
   # patient class) are never taken for different visits ----
   ed_data$.link_src_row <- seq_len(nrow(ed_data))
-  ed_data$.link_pull    <- rep("ed", nrow(ed_data))
+  ed_data$.link_pull <- rep("ed", nrow(ed_data))
 
   # One row per patient class: from C_Patient_Class_List when present,
   # otherwise from the HasBeen_ flags ----
@@ -655,8 +658,11 @@ link_encounters <- function(ed_data,
 
   if (class_source$use_pc_list) {
     ed_long <- long_from_patient_class_list(
-      ed_data, class_source$pc_list_str, class_source$use_mdt,
-      class_source$mdt_col_str, verbose
+      ed_data,
+      class_source$pc_list_str,
+      class_source$use_mdt,
+      class_source$mdt_col_str,
+      verbose
     )
   } else {
     exclude_from_pivot <- validate_has_been_flags(ed_data, verbose)
@@ -665,14 +671,20 @@ link_encounters <- function(ed_data,
 
   # Supplement with direct admits, then order and group into episodes ----
   ed_long <- bind_direct_admits(
-    ed_long, inpatient_admission_data, verbose,
+    ed_long,
+    inpatient_admission_data,
+    verbose,
     key_cols = c(fac_col_str, visit_col_str, fallback_col_str),
     text_cols = text_cols
   )
   ed_long <- add_class_time(ed_long)
 
   episode_id_vec <- build_episode_ids(
-    ed_long, fac_col_str, visit_col_str, has_fallback, fallback_col_str,
+    ed_long,
+    fac_col_str,
+    visit_col_str,
+    has_fallback,
+    fallback_col_str,
     verbose
   )
   inform_same_pull_duplicates(ed_long, episode_id_vec, verbose)

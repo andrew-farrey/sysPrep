@@ -1,4 +1,3 @@
-
 # assign_treating_geography() ----
 #' Assign treating facility geography to out-of-state and OTHER_REGION visits
 #'
@@ -222,19 +221,20 @@
 #' @seealso [assign_facility_geography()] to assign facility geography to
 #'   all visits regardless of patient residence.
 #' @export
-assign_treating_geography <- function(data,
-                                      site = "KY",
-                                      region_col = Region,
-                                      hospital_region_col = HospitalRegion,
-                                      zip_col = ZipCode,
-                                      hospital_zip_col = HospitalZip,
-                                      new_region_col = "region_hybrid",
-                                      new_zip_col = "zip_code_hybrid",
-                                      overwrite = FALSE,
-                                      preserve_original_geographies = FALSE,
-                                      clean_names = TRUE,
-                                      verbose = TRUE) {
-
+assign_treating_geography <- function(
+  data,
+  site = "KY",
+  region_col = Region,
+  hospital_region_col = HospitalRegion,
+  zip_col = ZipCode,
+  hospital_zip_col = HospitalZip,
+  new_region_col = "region_hybrid",
+  new_zip_col = "zip_code_hybrid",
+  overwrite = FALSE,
+  preserve_original_geographies = FALSE,
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_string(site)
   check_flag(overwrite)
@@ -244,14 +244,16 @@ assign_treating_geography <- function(data,
 
   # Normalize names ----
   original_names <- names(data)
-  data           <- clean_names_safe(data)
-  name_map       <- input_name_map(original_names, names(data))
+  data <- clean_names_safe(data)
+  name_map <- input_name_map(original_names, names(data))
 
   # Resolve source columns gracefully ----
   sources <- resolve_geography_sources(
     data,
-    rlang::ensym(region_col), rlang::ensym(hospital_region_col),
-    rlang::ensym(zip_col), rlang::ensym(hospital_zip_col)
+    rlang::ensym(region_col),
+    rlang::ensym(hospital_region_col),
+    rlang::ensym(zip_col),
+    rlang::ensym(hospital_zip_col)
   )
 
   # Which geography types to process is driven directly by new_region_col/
@@ -261,12 +263,12 @@ assign_treating_geography <- function(data,
   # detection ----
   flags <- validate_geography_cols(
     verbose,
-    do_region           = !is.null(new_region_col),
-    do_zip              = !is.null(new_zip_col),
-    region_col_str      = sources$region,
+    do_region = !is.null(new_region_col),
+    do_zip = !is.null(new_zip_col),
+    region_col_str = sources$region,
     hosp_region_col_str = sources$hosp_region,
-    zip_col_str         = sources$zip,
-    hosp_zip_col_str    = sources$hosp_zip
+    zip_col_str = sources$zip,
+    hosp_zip_col_str = sources$hosp_zip
   )
 
   # Region column required for out-of-state detection ----
@@ -287,7 +289,12 @@ assign_treating_geography <- function(data,
   }
 
   outputs <- resolve_geography_outputs(
-    data, flags, new_region_col, new_zip_col, overwrite, ".out_of_state"
+    data,
+    flags,
+    new_region_col,
+    new_zip_col,
+    overwrite,
+    ".out_of_state"
   )
 
   # Identify out-of-state / OTHER_REGION / unknown-residence visits, then
@@ -295,7 +302,11 @@ assign_treating_geography <- function(data,
   warn_site_without_region_match(data, sources$region, site)
   data <- flag_out_of_state(data, sources$region, site)
   data <- reassign_geography(
-    data, flags, sources, outputs, preserve_original_geographies,
+    data,
+    flags,
+    sources,
+    outputs,
+    preserve_original_geographies,
     mask = data$.out_of_state
   )
 

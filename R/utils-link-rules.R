@@ -78,32 +78,34 @@
 #'   `is_informative()` returns a logical vector. The `merge_*()` functions
 #'   return a single value.
 #' @keywords internal
-resolve_merge_rules <- function(data, merge_fields,
-                                table = merge_field_table) {
-  skip <- startsWith(names(data), ".") | names(data) == "patient_class" |
+resolve_merge_rules <- function(data, merge_fields, table = merge_field_table) {
+  skip <- startsWith(names(data), ".") |
+    names(data) == "patient_class" |
     grepl("^has_been_", names(data))
   cols <- names(data)[!skip]
 
   # 1. the exact clean name; 2. a looser spelling, only when it names a single
   #    table row ----
-  hit      <- match(cols, table$name)
-  loose    <- gsub("[^a-z0-9]", "", tolower(cols))
-  loose_n  <- table(table$loose)
+  hit <- match(cols, table$name)
+  loose <- gsub("[^a-z0-9]", "", tolower(cols))
+  loose_n <- table(table$loose)
   loose_ok <- is.na(hit) & loose %in% names(loose_n)
   loose_ok[loose_ok] <- as.integer(loose_n[loose[loose_ok]]) == 1L
   hit[loose_ok] <- match(loose[loose_ok], table$loose)
 
   strategy <- table$strategy[hit]
-  follow   <- table$follow[hit]
+  follow <- table$follow[hit]
 
   # 3. a column the table does not know follows its type; a table rule for text
   #    never applies to a column that is not text ----
   is_text <- vapply(
-    data[cols], function(x) is.character(x) || is.factor(x), logical(1L)
+    data[cols],
+    function(x) is.character(x) || is.factor(x),
+    logical(1L)
   )
   is_list <- vapply(data[cols], is.list, logical(1L))
   text_only <- c("concat", "union_delimited", "union_ccdd")
-  unknown   <- is.na(strategy)
+  unknown <- is.na(strategy)
   strategy[unknown] <- ifelse(is_text[unknown], "concat", "prefer_informative")
   strategy[is_list] <- "prefer_primary"
   text_rule_on_other <- !is_text & strategy %in% text_only & !unknown
@@ -112,13 +114,15 @@ resolve_merge_rules <- function(data, merge_fields,
   # 4. the caller's strategies replace the table's ----
   if (length(merge_fields) > 0L) {
     named <- match(names(merge_fields), cols)
-    keep  <- !is.na(named)
+    keep <- !is.na(named)
     strategy[named[keep]] <- unname(merge_fields)[keep]
-    follow[named[keep]]   <- NA_character_
+    follow[named[keep]] <- NA_character_
   }
 
   data.frame(
-    column = cols, strategy = strategy, follow = follow,
+    column = cols,
+    strategy = strategy,
+    follow = follow,
     stringsAsFactors = FALSE
   )
 }
@@ -132,8 +136,7 @@ is_informative <- function(x, extra = NULL) {
   if (is.character(x) || is.factor(x)) {
     value <- tolower(trimws(as.character(x)))
     return(
-      !is.na(value) & nzchar(value) &
-        !(value %in% c(placeholder_values, extra))
+      !is.na(value) & nzchar(value) & !(value %in% c(placeholder_values, extra))
     )
   }
   !is.na(x)
@@ -144,12 +147,21 @@ is_informative <- function(x, extra = NULL) {
 column_placeholders <- list(sex = "u", orig_sex = "u")
 
 placeholder_values <- c(
-  "none", "unknown", "unk", "null", "na", "n/a", "nan", "not reported",
+  "none",
+  "unknown",
+  "unk",
+  "null",
+  "na",
+  "n/a",
+  "nan",
+  "not reported",
   "not available"
 )
 
 time_value <- function(x) {
-  if (inherits(x, c("POSIXct", "Date"))) return(as.numeric(x))
+  if (inherits(x, c("POSIXct", "Date"))) {
+    return(as.numeric(x))
+  }
   as.numeric(safe_as_posixct(x))
 }
 
@@ -164,35 +176,48 @@ merge_prefer_primary <- function(primary_value) {
 
 #' @rdname resolve_merge_rules
 merge_prefer_informative <- function(values, primary_value) {
-  if (is_informative(primary_value)) return(primary_value)
+  if (is_informative(primary_value)) {
+    return(primary_value)
+  }
   informative <- which(is_informative(values))
-  if (length(informative) > 0L) return(values[informative[1L]])
+  if (length(informative) > 0L) {
+    return(values[informative[1L]])
+  }
   primary_value
 }
 
 #' @rdname resolve_merge_rules
 merge_earliest <- function(values, primary_value) {
   when <- time_value(values)
-  if (all(is.na(when))) return(primary_value)
+  if (all(is.na(when))) {
+    return(primary_value)
+  }
   values[which.min(when)]
 }
 
 #' @rdname resolve_merge_rules
 merge_max <- function(values, primary_value) {
   size <- numeric_value(values)
-  if (all(is.na(size))) return(primary_value)
+  if (all(is.na(size))) {
+    return(primary_value)
+  }
   values[which.max(size)]
 }
 
 #' @rdname resolve_merge_rules
-merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
-                                  severity_col, has_been_cols) {
-  n             <- nrow(multi_row)
-  episode_id    <- multi_row[[".episode_id"]]
-  ep            <- match(episode_id, unique(episode_id))
-  n_ep          <- max(ep)
+merge_linked_episodes <- function(
+  multi_row,
+  rules,
+  merge_delimiter,
+  severity_col,
+  has_been_cols
+) {
+  n <- nrow(multi_row)
+  episode_id <- multi_row[[".episode_id"]]
+  ep <- match(episode_id, unique(episode_id))
+  n_ep <- max(ep)
   patient_class <- multi_row[["patient_class"]]
-  is_primary    <- episode_primary_row(ep, patient_class)
+  is_primary <- episode_primary_row(ep, patient_class)
 
   # primary_pos: each episode's primary row; pos: a row's place in its
   # episode's order of candidates (primary row first, then the others in the
@@ -233,9 +258,11 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
         if (!any(disposition_severity(category_e) == 2L)) {
           category_e[died_flag[rows]] <- "DECEASED"
         }
-        hit  <- severity_row_index(
-          category_e, patient_class[rows],
-          category_e[match(primary_pos[e], rows)], from_inpatient[rows]
+        hit <- severity_row_index(
+          category_e,
+          patient_class[rows],
+          category_e[match(primary_pos[e], rows)],
+          from_inpatient[rows]
         )
         if (is.na(hit)) NA_integer_ else rows[hit]
       },
@@ -247,29 +274,31 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
   # The first informative row of each episode, starting from `base` ----
   supplier_of <- function(informative, base) {
     rows <- which(informative)
-    if (length(rows) == 0L) return(base)
-    rank        <- pos
-    rank[base]  <- 0L
-    ordered     <- rows[order(ep[rows], rank[rows])]
-    first       <- ordered[!duplicated(ep[ordered])]
-    out         <- base
+    if (length(rows) == 0L) {
+      return(base)
+    }
+    rank <- pos
+    rank[base] <- 0L
+    ordered <- rows[order(ep[rows], rank[rows])]
+    first <- ordered[!duplicated(ep[ordered])]
+    out <- base
     out[ep[first]] <- first
     out
   }
   # One row per episode chosen by the smallest key among rows with a key ----
   pick_by <- function(has_key, key) {
     rows <- which(has_key)
-    out  <- primary_pos
+    out <- primary_pos
     if (length(rows) > 0L) {
       ordered <- rows[order(ep[rows], key[rows], rows)]
-      first   <- ordered[!duplicated(ep[ordered])]
+      first <- ordered[!duplicated(ep[ordered])]
       out[ep[first]] <- first
     }
     out
   }
 
   suppliers <- new.env(parent = emptyenv())
-  rule_of   <- function(col) rules[match(col, rules$column), , drop = FALSE]
+  rule_of <- function(col) rules[match(col, rules$column), , drop = FALSE]
   own_supplier <- function(col, strategy) {
     base <- if (identical(strategy, "prefer_informative_disposition")) {
       disposition_base
@@ -277,16 +306,23 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
       primary_pos
     }
     supplier_of(
-      is_informative(multi_row[[col]], column_placeholders[[col]]), base
+      is_informative(multi_row[[col]], column_placeholders[[col]]),
+      base
     )
   }
   get_supplier <- function(col, depth = 0L) {
     cached <- get0(col, envir = suppliers, inherits = FALSE)
-    if (!is.null(cached)) return(cached)
+    if (!is.null(cached)) {
+      return(cached)
+    }
     rule <- rule_of(col)
     source <- rule$follow
-    out <- if (identical(rule$strategy, "follow") && !is.na(source) &&
-                 source %in% rules$column && depth < 10L) {
+    out <- if (
+      identical(rule$strategy, "follow") &&
+        !is.na(source) &&
+        source %in% rules$column &&
+        depth < 10L
+    ) {
       get_supplier(source, depth + 1L)
     } else {
       own_supplier(col, rule$strategy)
@@ -307,9 +343,9 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
   # Length columns are computed from merged text, so they come last ----
   recompute <- rules$strategy == "recompute_length"
   for (i in c(which(!recompute), which(recompute))) {
-    col      <- rules$column[i]
+    col <- rules$column[i]
     strategy <- rules$strategy[i]
-    x        <- multi_row[[col]]
+    x <- multi_row[[col]]
 
     merged[[col]] <- switch(
       strategy,
@@ -331,7 +367,7 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
       },
       recompute_length = {
         text_col <- rules$follow[i]
-        winner   <- x[supplier_of(is_informative(x), primary_pos)]
+        winner <- x[supplier_of(is_informative(x), primary_pos)]
         if (is.na(text_col) || !text_col %in% names(merged)) {
           not_recomputed <- c(not_recomputed, col)
           winner
@@ -347,15 +383,26 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
         }
       },
       union_delimited = merge_union_delimited_all(
-        x, ep, n_ep, merge_delimiter
+        x,
+        ep,
+        n_ep,
+        merge_delimiter
       ),
       {
         # the text-merging strategies visit episodes one at a time; when an
         # episode holds at most one distinct informative value there is
         # nothing to join, and the column's first informative value is it
         merge_each_episode(
-          x, strategy, groups, primary_pos, severity_row, patient_class,
-          from_inpatient, ep, n_ep, merge_delimiter,
+          x,
+          strategy,
+          groups,
+          primary_pos,
+          severity_row,
+          patient_class,
+          from_inpatient,
+          ep,
+          n_ep,
+          merge_delimiter,
           fallback = x[supplier_of(is_informative(x), primary_pos)]
         )
       }
@@ -374,39 +421,54 @@ merge_union_delimited_all <- function(x, ep, n_ep, delimiter) {
   # keep each episode's distinct parts in the order they first appear, and
   # join them. An episode with no value at all is NA, as in the one-episode
   # version ----
-  value   <- as.character(x)
-  rows    <- which(!is.na(value) & value != "")
-  out     <- rep(NA_character_, n_ep)
-  if (length(rows) == 0L) return(out)
+  value <- as.character(x)
+  rows <- which(!is.na(value) & value != "")
+  out <- rep(NA_character_, n_ep)
+  if (length(rows) == 0L) {
+    return(out)
+  }
   out[unique(ep[rows])] <- ""
 
   parts <- strsplit(value[rows], delimiter, fixed = TRUE)
   token <- trimws(unlist(parts, use.names = FALSE))
   owner <- rep(ep[rows], lengths(parts))
-  keep  <- nzchar(token)
+  keep <- nzchar(token)
   token <- token[keep]
   owner <- owner[keep]
   first <- !duplicated(paste(owner, token, sep = "\r"))
   pieces <- split(token[first], owner[first])
   if (length(pieces) > 0L) {
     out[as.integer(names(pieces))] <- vapply(
-      pieces, paste, character(1L), collapse = delimiter
+      pieces,
+      paste,
+      character(1L),
+      collapse = delimiter
     )
   }
 
   # the list keeps a delimiter at both ends when every value had one ----
-  trimmed   <- trimws(value[rows])
+  trimmed <- trimws(value[rows])
   has_outer <- startsWith(trimmed, delimiter) & endsWith(trimmed, delimiter)
-  n_values  <- tabulate(ep[rows], n_ep)
-  n_outer   <- tabulate(ep[rows][has_outer], n_ep)
-  wrap      <- n_values > 0L & n_values == n_outer & !is.na(out) & nzchar(out)
+  n_values <- tabulate(ep[rows], n_ep)
+  n_outer <- tabulate(ep[rows][has_outer], n_ep)
+  wrap <- n_values > 0L & n_values == n_outer & !is.na(out) & nzchar(out)
   out[wrap] <- paste0(delimiter, out[wrap], delimiter)
   out
 }
 
-merge_each_episode <- function(x, strategy, groups, primary_pos, severity_row,
-                               patient_class, from_inpatient, ep, n_ep,
-                               delimiter, fallback) {
+merge_each_episode <- function(
+  x,
+  strategy,
+  groups,
+  primary_pos,
+  severity_row,
+  patient_class,
+  from_inpatient,
+  ep,
+  n_ep,
+  delimiter,
+  fallback
+) {
   # The text-merging rules visit episodes one at a time, which is slow at
   # scale, so the work is cut two ways. An episode with at most one distinct
   # informative value has nothing to join (its first informative value, the
@@ -415,20 +477,22 @@ merge_each_episode <- function(x, strategy, groups, primary_pos, severity_row,
   # most text columns repeat a handful of combinations across thousands of
   # episodes ----
   joins_values <- strategy %in% c("concat", "union_delimited", "union_ccdd")
-  informative  <- NULL
-  todo         <- rep(TRUE, n_ep)
+  informative <- NULL
+  todo <- rep(TRUE, n_ep)
   if (identical(strategy, "concat")) {
     informative <- is_informative(x)
-    rows        <- which(informative)
-    distinct    <- !duplicated(
+    rows <- which(informative)
+    distinct <- !duplicated(
       paste(ep[rows], as.character(x[rows]), sep = "\r")
     )
-    todo        <- tabulate(ep[rows][distinct], n_ep) > 1L
+    todo <- tabulate(ep[rows][distinct], n_ep) > 1L
   }
 
-  out      <- fallback
+  out <- fallback
   episodes <- which(todo)
-  if (length(episodes) == 0L) return(out)
+  if (length(episodes) == 0L) {
+    return(out)
+  }
 
   if (joins_values) {
     shown <- as.character(x)
@@ -437,25 +501,30 @@ merge_each_episode <- function(x, strategy, groups, primary_pos, severity_row,
       episodes,
       function(e) {
         paste(
-          c(shown[primary_pos[e]], shown[groups[[e]]]), collapse = "\r"
+          c(shown[primary_pos[e]], shown[groups[[e]]]),
+          collapse = "\r"
         )
       },
       character(1L)
     )
-    first    <- !duplicated(key)
+    first <- !duplicated(key)
     computed <- character(sum(first))
     for (k in seq_along(computed)) {
-      e    <- episodes[first][k]
+      e <- episodes[first][k]
       rows <- groups[[e]]
       computed[k] <- if (is.null(informative)) {
         merge_field_value(
-          values = x[rows], patient_classes = patient_class[rows],
-          primary_value = x[primary_pos[e]], strategy = strategy,
+          values = x[rows],
+          patient_classes = patient_class[rows],
+          primary_value = x[primary_pos[e]],
+          strategy = strategy,
           delimiter = delimiter
         )
       } else {
         merge_concat(
-          x[rows], x[primary_pos[e]], informative[rows],
+          x[rows],
+          x[primary_pos[e]],
+          informative[rows],
           informative[primary_pos[e]]
         )
       }
@@ -467,17 +536,17 @@ merge_each_episode <- function(x, strategy, groups, primary_pos, severity_row,
   for (e in episodes) {
     rows <- groups[[e]]
     out[e] <- merge_field_value(
-      values          = x[rows],
+      values = x[rows],
       patient_classes = patient_class[rows],
-      primary_value   = x[primary_pos[e]],
-      strategy        = strategy,
-      delimiter       = delimiter,
-      severity_row    = if (is.na(severity_row[e])) {
+      primary_value = x[primary_pos[e]],
+      strategy = strategy,
+      delimiter = delimiter,
+      severity_row = if (is.na(severity_row[e])) {
         NA_integer_
       } else {
         match(severity_row[e], rows)
       },
-      from_inpatient  = from_inpatient[rows]
+      from_inpatient = from_inpatient[rows]
     )
   }
   out
@@ -493,7 +562,8 @@ warn_lengths_not_recomputed <- function(columns, rules) {
     c(
       paste0(
         "Length column(s) not recomputed after linked records were merged: ",
-        paste0("`", api(columns), "`", collapse = ", "), "."
+        paste0("`", api(columns), "`", collapse = ", "),
+        "."
       ),
       "i" = paste0(
         "Each is recomputed from its text column (",

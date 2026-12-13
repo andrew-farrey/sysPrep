@@ -1,4 +1,3 @@
-
 # classify_duplicates() ----
 #' Classify the mechanism of duplication in an ESSENCE data pull
 #'
@@ -181,43 +180,52 @@
 #' @seealso [summarize_duplicates()] for counts without mechanism detail;
 #'   [dedupe()] to remove duplicates after review.
 #' @export
-classify_duplicates <- function(data,
-                                facility_col  = NULL,
-                                visit_col     = Visit_ID,
-                                return_format = c("list", "tibble"),
-                                verbose       = TRUE) {
-
+classify_duplicates <- function(
+  data,
+  facility_col = NULL,
+  visit_col = Visit_ID,
+  return_format = c("list", "tibble"),
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_flag(verbose)
 
   # facility_col defaults to NULL (rather than a fixed column) so the
   # printed signature/Usage line doesn't misrepresent the smart default
   # below as a plain HospitalName default ----
-  facility_col_sym     <- capture_col_sym(rlang::enquo(facility_col))
+  facility_col_sym <- capture_col_sym(rlang::enquo(facility_col))
   facility_col_missing <- is.null(facility_col_sym)
 
   return_format <- rlang::arg_match(return_format)
 
   # Normalize names upfront and resolve the columns ----
-  data_clean    <- clean_names_safe(data)
-  fac_col_str   <- resolve_facility_col_str(
-    data_clean, facility_col_sym, facility_col_missing
+  data_clean <- clean_names_safe(data)
+  fac_col_str <- resolve_facility_col_str(
+    data_clean,
+    facility_col_sym,
+    facility_col_missing
   )
   visit_col_str <- resolve_col_str(data_clean, rlang::ensym(visit_col))
 
-  cols          <- resolve_classification_cols(data_clean)
+  cols <- resolve_classification_cols(data_clean)
   patient_class <- resolve_patient_class_col(data_clean, verbose)
   has_patient_class <- patient_class$has_patient_class
 
   # Build the visit-group summary and classify each group ----
   visit_groups <- data_clean |>
     summarize_visit_groups(
-      fac_col_str, visit_col_str, cols, patient_class, verbose
+      fac_col_str,
+      visit_col_str,
+      cols,
+      patient_class,
+      verbose
     ) |>
     classify_dup_type(has_patient_class)
 
   # Return tibble early if requested ----
-  if (return_format == "tibble") return(visit_groups)
+  if (return_format == "tibble") {
+    return(visit_groups)
+  }
 
   # Rows classified as an actual duplicate, shared by all three components
   # below ----
@@ -230,13 +238,13 @@ classify_duplicates <- function(data,
         dup_rows,
         dplyr::all_of(c(fac_col_str, visit_col_str))
       ),
-      visit_groups  = visit_groups,
-      by_facility   = summarize_dup_by_facility(dup_rows, fac_col_str),
-      overall       = summarize_dup_overall(dup_rows)
+      visit_groups = visit_groups,
+      by_facility = summarize_dup_by_facility(dup_rows, fac_col_str),
+      overall = summarize_dup_overall(dup_rows)
     ),
-    class             = "essence_dup_classified",
-    facility_col      = fac_col_str,
-    visit_col         = visit_col_str,
+    class = "essence_dup_classified",
+    facility_col = fac_col_str,
+    visit_col = visit_col_str,
     has_patient_class = has_patient_class
   )
 }

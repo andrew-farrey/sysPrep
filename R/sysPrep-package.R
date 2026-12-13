@@ -1,4 +1,3 @@
-
 #' @section Funding:
 #' `sysPrep` began as independent work by its author. Development since
 #' September 2026 has been carried out in part under Kentucky AVERT.
@@ -36,21 +35,51 @@
 ## usethis namespace: end
 utils::globalVariables(c(
   # Default column name values in function signatures
-  "HospitalName", "Visit_ID", "FacilityType", "Region",
-  "HospitalRegion", "HospitalZip", "ZipCode", "Hospital",
+  "HospitalName",
+  "Visit_ID",
+  "FacilityType",
+  "Region",
+  "HospitalRegion",
+  "HospitalZip",
+  "ZipCode",
+  "Hospital",
   # Computed variables used as bare names inside dplyr verbs
-  "n_rows", "n_dates", "n_pid", "n_patient_classes",
-  "n_duplicated_visit_ids", "n_visits", "n_excess_rows",
-  "n_duplicated_total", "n_days",
+  "n_rows",
+  "n_dates",
+  "n_pid",
+  "n_patient_classes",
+  "n_duplicated_visit_ids",
+  "n_visits",
+  "n_excess_rows",
+  "n_duplicated_total",
+  "n_days",
   # Internal dot-prefixed columns created with mutate()
-  ".n_complete", ".group_id", ".episode_id", ".out_of_state",
-  ".original_facility_type", ".date_change", ".pid_change", ".class_change",
-  ".q1", ".q3", ".iqr", ".outlier_low", ".outlier_high",
-  ".outlier_flag", ".outlier_direction", ".class_time",
+  ".n_complete",
+  ".group_id",
+  ".episode_id",
+  ".out_of_state",
+  ".original_facility_type",
+  ".date_change",
+  ".pid_change",
+  ".class_change",
+  ".q1",
+  ".q3",
+  ".iqr",
+  ".outlier_low",
+  ".outlier_high",
+  ".outlier_flag",
+  ".outlier_direction",
+  ".class_time",
   # Other bare column references in dplyr contexts
-  "dup_type", "corrected_facility_type", "patient_class", "present",
-  "c_visit_date_time", "date", "time",
+  "dup_type",
+  "corrected_facility_type",
+  "patient_class",
+  "present",
+  "c_visit_date_time",
+  "date",
+  "time",
   # Intermediate columns created by strsplit + unnest in link_encounters()
-  "pc_split", "mdt_split"
+  "pc_split",
+  "mdt_split"
 ))
 NULL

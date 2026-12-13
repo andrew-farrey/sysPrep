@@ -49,7 +49,10 @@ test_that("errors are attributed to the exported function, not an internal helpe
 })
 
 test_that("a missing column error lists what is available", {
-  err <- tryCatch(dedupe(essence_raw, visit_col = NoSuchColumn), error = identity)
+  err <- tryCatch(
+    dedupe(essence_raw, visit_col = NoSuchColumn),
+    error = identity
+  )
   expect_match(conditionMessage(err), "Column `NoSuchColumn` not found in data")
   expect_match(conditionMessage(err), "Available columns: hospital_name")
 })
@@ -106,7 +109,9 @@ test_that("review_facility_ed_visits() validates percentile and IQR arguments", 
   )
   expect_error(
     review_facility_ed_visits(
-      essence_raw, percentile_low = 0.9, percentile_high = 0.1
+      essence_raw,
+      percentile_low = 0.9,
+      percentile_high = 0.1
     ),
     "`percentile_low` must be less than `percentile_high`"
   )
@@ -148,7 +153,9 @@ test_that("filter_care_setting() validates its character arguments", {
 # link_encounters() ----
 
 test_that("link_encounters() advertises inpatient_admission_data as required", {
-  expect_true(rlang::is_missing(formals(link_encounters)$inpatient_admission_data))
+  expect_true(rlang::is_missing(
+    formals(link_encounters)$inpatient_admission_data
+  ))
 })
 
 test_that("link_encounters() aborts when inpatient_admission_data is omitted or NULL", {
@@ -164,12 +171,17 @@ test_that("link_encounters() aborts when inpatient_admission_data is omitted or 
 
 test_that("link_encounters() rejects a malformed merge_fields", {
   expect_error(
-    link_encounters(essence_ed_raw, essence_inp_raw, merge_fields = "union_ccdd"),
+    link_encounters(
+      essence_ed_raw,
+      essence_inp_raw,
+      merge_fields = "union_ccdd"
+    ),
     "`merge_fields` must be a named character vector"
   )
   expect_error(
     link_encounters(
-      essence_ed_raw, essence_inp_raw,
+      essence_ed_raw,
+      essence_inp_raw,
       merge_fields = c(CCDD = "union_ccdd", "prefer_yes")
     ),
     "`merge_fields` must be a named character vector"
@@ -185,7 +197,9 @@ test_that("link_encounters() rejects a malformed merge_fields", {
 test_that("link_encounters() accepts an empty merge_fields", {
   result <- suppressMessages(
     link_encounters(
-      essence_ed_raw, essence_inp_raw, merge_fields = character(0)
+      essence_ed_raw,
+      essence_inp_raw,
+      merge_fields = character(0)
     )
   )
   expect_s3_class(result, "data.frame")
@@ -194,7 +208,9 @@ test_that("link_encounters() accepts an empty merge_fields", {
 test_that("link_encounters() validates merge_delimiter", {
   expect_error(
     link_encounters(
-      essence_ed_raw, essence_inp_raw, merge_delimiter = c(";", ",")
+      essence_ed_raw,
+      essence_inp_raw,
+      merge_delimiter = c(";", ",")
     ),
     "`merge_delimiter` must be a single"
   )
@@ -211,7 +227,13 @@ test_that("merge_field_value() lists every valid strategy when given an unknown 
       function(strategy) {
         !inherits(
           tryCatch(
-            merge_field_value("a", "ED", "a", strategy = strategy, delimiter = ";"),
+            merge_field_value(
+              "a",
+              "ED",
+              "a",
+              strategy = strategy,
+              delimiter = ";"
+            ),
             error = identity
           ),
           "error"
@@ -236,7 +258,10 @@ test_that("assign_treating_geography() validates `site`", {
 test_that("assign_treating_geography() warns when `site` matches no Region value", {
   # The case that used to flag every visit as out-of-state without a word
   expect_warning(
-    result <- suppressMessages(assign_treating_geography(essence_raw, site = "ky")),
+    result <- suppressMessages(assign_treating_geography(
+      essence_raw,
+      site = "ky"
+    )),
     "No `region` value begins with `ky_`"
   )
   expect_true(all(result$.out_of_state))
@@ -268,7 +293,7 @@ test_that("the geography functions reject a non-string output column name", {
 # print methods ----
 
 test_that("print methods write the whole report to stdout, not the message stream", {
-  summary_obj    <- summarize_duplicates(essence_raw)
+  summary_obj <- summarize_duplicates(essence_raw)
   classified_obj <- classify_duplicates(essence_raw, verbose = FALSE)
 
   expect_message(out_summary <- capture.output(print(summary_obj)), NA)
@@ -277,7 +302,8 @@ test_that("print methods write the whole report to stdout, not the message strea
   expect_match(paste(out_summary, collapse = "\n"), "ESSENCE Duplicate Summary")
   expect_match(paste(out_summary, collapse = "\n"), "By Facility")
   expect_match(
-    paste(out_classified, collapse = "\n"), "ESSENCE Duplicate Classification"
+    paste(out_classified, collapse = "\n"),
+    "ESSENCE Duplicate Classification"
   )
   expect_match(paste(out_classified, collapse = "\n"), "Visit Groups")
 })

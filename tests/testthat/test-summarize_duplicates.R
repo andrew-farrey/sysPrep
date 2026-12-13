@@ -1,4 +1,3 @@
-
 # test-summarize_duplicates.R ----
 test_that("summarize_duplicates() returns a list with three components", {
   data <- make_data_with_dups()
@@ -34,7 +33,7 @@ test_that("summarize_duplicates() has class essence_dup_summary", {
 })
 
 test_that("print.essence_dup_summary() dispatches and returns invisibly", {
-  data   <- make_data_with_dups()
+  data <- make_data_with_dups()
   result <- summarize_duplicates(data)
   # cli_h1() routes to stderr in non-interactive sessions; check dispatch
   # and invisible return rather than stdout content
@@ -69,5 +68,7 @@ test_that("summarize_duplicates() never counts rows sharing a missing visit_id a
 test_that("summarize_duplicates() honors an explicitly supplied facility_col over the Hospital preference", {
   data <- make_data_with_dups()
   result <- summarize_duplicates(data, facility_col = HospitalName)
-  expect_true(all(c("hospital_name", "visit_id") %in% names(result$duplicate_ids)))
+  expect_true(all(
+    c("hospital_name", "visit_id") %in% names(result$duplicate_ids)
+  ))
 })

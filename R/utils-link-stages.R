@@ -137,9 +137,11 @@
 #'   `check_flag_columns_match()` returns `NULL` invisibly or aborts, and
 #'   `inform_same_pull_duplicates()` returns `NULL` invisibly.
 #' @keywords internal
-check_inpatient_admission_data <- function(inpatient_admission_data,
-                                           is_missing,
-                                           call = rlang::caller_env()) {
+check_inpatient_admission_data <- function(
+  inpatient_admission_data,
+  is_missing,
+  call = rlang::caller_env()
+) {
   if (is_missing || is.null(inpatient_admission_data)) {
     rlang::abort(
       paste0(
@@ -166,7 +168,8 @@ check_inpatient_admission_data <- function(inpatient_admission_data,
 detect_patient_class_source <- function(ed_data) {
   # Detect C_Patient_Class_List (optional, more granular derivation) ----
   pc_list_col <- resolve_col_optional(
-    ed_data, rlang::sym("C_Patient_Class_List")
+    ed_data,
+    rlang::sym("C_Patient_Class_List")
   )
   use_pc_list <- !is.null(pc_list_col)
   pc_list_str <- if (use_pc_list) {
@@ -177,33 +180,38 @@ detect_patient_class_source <- function(ed_data) {
 
   # Detect C_Patient_Class_MDT_Updates (optional, per-class timestamps used
   # to chronologically order `.patient_class_sequence`) ----
-  mdt_col     <- resolve_col_optional(
-    ed_data, rlang::sym("C_Patient_Class_MDT_Updates")
+  mdt_col <- resolve_col_optional(
+    ed_data,
+    rlang::sym("C_Patient_Class_MDT_Updates")
   )
-  use_mdt     <- use_pc_list && !is.null(mdt_col)
+  use_mdt <- use_pc_list && !is.null(mdt_col)
   mdt_col_str <- if (use_mdt) rlang::as_string(mdt_col) else NA_character_
 
   list(
     use_pc_list = use_pc_list,
     pc_list_str = pc_list_str,
-    use_mdt     = use_mdt,
+    use_mdt = use_mdt,
     mdt_col_str = mdt_col_str
   )
 }
 
 #' @rdname check_inpatient_admission_data
-validate_has_been_flags <- function(ed_data, verbose,
-                                    call = rlang::caller_env()) {
+validate_has_been_flags <- function(
+  ed_data,
+  verbose,
+  call = rlang::caller_env()
+) {
   has_been_e_col <- resolve_col_optional(ed_data, rlang::sym("HasBeenE"))
   has_been_admitted_col <- resolve_col_optional(
-    ed_data, rlang::sym("HasBeenAdmitted")
+    ed_data,
+    rlang::sym("HasBeenAdmitted")
   )
   has_been_i_col <- resolve_col_optional(ed_data, rlang::sym("HasBeenI"))
   has_been_o_col <- resolve_col_optional(ed_data, rlang::sym("HasBeenO"))
 
-  has_been_e        <- !is.null(has_been_e_col)
+  has_been_e <- !is.null(has_been_e_col)
   has_been_admitted <- !is.null(has_been_admitted_col)
-  has_been_i        <- !is.null(has_been_i_col)
+  has_been_i <- !is.null(has_been_i_col)
 
   if (!has_been_e) {
     rlang::abort(
@@ -282,7 +290,9 @@ validate_has_been_flags <- function(ed_data, verbose,
 #' @rdname check_inpatient_admission_data
 split_patient_class_list <- function(pc_list) {
   lapply(as.character(pc_list), function(x) {
-    if (is.na(x) || x == "") return(NA_character_)
+    if (is.na(x) || x == "") {
+      return(NA_character_)
+    }
     # Label form has a comma or lowercase letters; code form is all caps
     if (grepl(",", x, fixed = TRUE) || grepl("[a-z]", x)) {
       trimws(strsplit(x, ",", fixed = TRUE)[[1]])
@@ -293,8 +303,7 @@ split_patient_class_list <- function(pc_list) {
 }
 
 #' @rdname check_inpatient_admission_data
-pair_mdt_timestamps <- function(ed_data, pc_split_list, use_mdt,
-                                mdt_col_str) {
+pair_mdt_timestamps <- function(ed_data, pc_split_list, use_mdt, mdt_col_str) {
   # Pair C_Patient_Class_MDT_Updates timestamps with the C_Patient_Class_List
   # split. ESSENCE encodes this as pipe-delimited "{position};timestamp;"
   # segments, one per patient class, where `position` is the 1-based
@@ -311,18 +320,20 @@ pair_mdt_timestamps <- function(ed_data, pc_split_list, use_mdt,
     ))
   }
 
-  mdt_raw_list   <- as.character(ed_data[[mdt_col_str]])
-  n_classes_vec  <- lengths(pc_split_list)
+  mdt_raw_list <- as.character(ed_data[[mdt_col_str]])
+  n_classes_vec <- lengths(pc_split_list)
   mdt_split_list <- Map(parse_mdt_updates, mdt_raw_list, n_classes_vec)
 
   n_unparsed <- sum(mapply(
     function(mdt, parsed) !is.na(mdt) && mdt != "" && all(is.na(parsed)),
-    mdt_raw_list, mdt_split_list
+    mdt_raw_list,
+    mdt_split_list
   ))
   if (n_unparsed > 0L) {
     rlang::warn(
       paste0(
-        n_unparsed, " row(s) had a non-empty ",
+        n_unparsed,
+        " row(s) had a non-empty ",
         "`C_Patient_Class_MDT_Updates` value that could not be parsed in ",
         "the expected ",
         "`{position};timestamp;` format; chronological ordering for ",
@@ -336,8 +347,13 @@ pair_mdt_timestamps <- function(ed_data, pc_split_list, use_mdt,
 }
 
 #' @rdname check_inpatient_admission_data
-long_from_patient_class_list <- function(ed_data, pc_list_str, use_mdt,
-                                         mdt_col_str, verbose) {
+long_from_patient_class_list <- function(
+  ed_data,
+  pc_list_str,
+  use_mdt,
+  mdt_col_str,
+  verbose
+) {
   inform_if(
     verbose,
     "Using `C_Patient_Class_List` to derive complete encounters of care."
@@ -349,7 +365,8 @@ long_from_patient_class_list <- function(ed_data, pc_list_str, use_mdt,
   if (n_missing_pc_list > 0L) {
     rlang::warn(
       paste0(
-        n_missing_pc_list, " row(s) had missing or empty ",
+        n_missing_pc_list,
+        " row(s) had missing or empty ",
         "`C_Patient_Class_List` values. These rows are retained with ",
         "`patient_class = NA` rather than dropped; review before relying ",
         "on `.index_encounter`-based counts for these visits."
@@ -357,9 +374,12 @@ long_from_patient_class_list <- function(ed_data, pc_list_str, use_mdt,
     )
   }
 
-  pc_split_list  <- split_patient_class_list(ed_data[[pc_list_str]])
+  pc_split_list <- split_patient_class_list(ed_data[[pc_list_str]])
   mdt_split_list <- pair_mdt_timestamps(
-    ed_data, pc_split_list, use_mdt, mdt_col_str
+    ed_data,
+    pc_split_list,
+    use_mdt,
+    mdt_col_str
   )
 
   ed_data |>
@@ -368,24 +388,24 @@ long_from_patient_class_list <- function(ed_data, pc_list_str, use_mdt,
     dplyr::mutate(
       patient_class = dplyr::case_when(
         # Short code form (single uppercase letters)
-        pc_split == "E"            ~ "ED",
-        pc_split == "I"            ~ "Inpatient",
-        pc_split == "D"            ~ "Direct Admit",
-        pc_split == "V"            ~ "Observation",
-        pc_split == "O"            ~ "Outpatient",
-        pc_split == "B"            ~ "Obstetrics",
-        pc_split == "P"            ~ "Preadmit",
-        pc_split == "R"            ~ "Recurring",
+        pc_split == "E" ~ "ED",
+        pc_split == "I" ~ "Inpatient",
+        pc_split == "D" ~ "Direct Admit",
+        pc_split == "V" ~ "Observation",
+        pc_split == "O" ~ "Outpatient",
+        pc_split == "B" ~ "Obstetrics",
+        pc_split == "P" ~ "Preadmit",
+        pc_split == "R" ~ "Recurring",
         # Full label form (comma-separated ESSENCE class names)
-        pc_split == "Emergency"    ~ "ED",
-        pc_split == "Inpatient"    ~ "Inpatient",
+        pc_split == "Emergency" ~ "ED",
+        pc_split == "Inpatient" ~ "Inpatient",
         pc_split == "Direct Admit" ~ "Direct Admit",
-        pc_split == "Observation"  ~ "Observation",
-        pc_split == "Outpatient"   ~ "Outpatient",
-        pc_split == "Obstetrics"   ~ "Obstetrics",
-        pc_split == "Preadmit"     ~ "Preadmit",
-        pc_split == "Recurring"    ~ "Recurring",
-        TRUE                       ~ pc_split
+        pc_split == "Observation" ~ "Observation",
+        pc_split == "Outpatient" ~ "Outpatient",
+        pc_split == "Obstetrics" ~ "Obstetrics",
+        pc_split == "Preadmit" ~ "Preadmit",
+        pc_split == "Recurring" ~ "Recurring",
+        TRUE ~ pc_split
       ),
       .class_time = safe_as_posixct(mdt_split)
     ) |>
@@ -402,8 +422,8 @@ long_from_has_been_flags <- function(ed_data, exclude_from_pivot, verbose) {
     )
   )
 
-  has_been_cols   <- grep("^has_been_", names(ed_data), value = TRUE)
-  pivot_cols      <- setdiff(has_been_cols, exclude_from_pivot)
+  has_been_cols <- grep("^has_been_", names(ed_data), value = TRUE)
+  pivot_cols <- setdiff(has_been_cols, exclude_from_pivot)
   pivot_orig_cols <- paste0(pivot_cols, "_orig")
 
   # pivot_longer() appends the restored `_orig` copies after every other
@@ -414,23 +434,21 @@ long_from_has_been_flags <- function(ed_data, exclude_from_pivot, verbose) {
     dplyr::mutate(
       dplyr::across(
         dplyr::all_of(pivot_cols),
-        ~ .x,
+        ~.x,
         .names = "{.col}_orig"
       )
     ) |>
     tidyr::pivot_longer(
       dplyr::all_of(pivot_cols),
-      names_to  = "patient_class",
+      names_to = "patient_class",
       values_to = "present"
     ) |>
     dplyr::filter(present == 1L) |>
     dplyr::mutate(
       patient_class = dplyr::recode_values(
         patient_class,
-        from    = c("has_been_e", "has_been_admitted",
-                    "has_been_i", "has_been_o"),
-        to      = c("ED",         "Admitted",
-                    "Admitted",   "Outpatient"),
+        from = c("has_been_e", "has_been_admitted", "has_been_i", "has_been_o"),
+        to = c("ED", "Admitted", "Admitted", "Outpatient"),
         default = "Other"
       )
     ) |>
@@ -443,10 +461,14 @@ long_from_has_been_flags <- function(ed_data, exclude_from_pivot, verbose) {
 }
 
 #' @rdname check_inpatient_admission_data
-bind_direct_admits <- function(ed_long, inpatient_admission_data, verbose,
-                               key_cols = character(0),
-                               text_cols = character(0),
-                               call = rlang::caller_env()) {
+bind_direct_admits <- function(
+  ed_long,
+  inpatient_admission_data,
+  verbose,
+  key_cols = character(0),
+  text_cols = character(0),
+  call = rlang::caller_env()
+) {
   inpatient_admission_data <- clean_names_safe(inpatient_admission_data)
   check_linking_columns(inpatient_admission_data, key_cols, call)
   inpatient_admission_data <- as_text_cols(inpatient_admission_data, text_cols)
@@ -458,7 +480,7 @@ bind_direct_admits <- function(ed_long, inpatient_admission_data, verbose,
   )
   if (!is.null(ip_hbe_col)) {
     ip_hbe_str <- rlang::as_string(ip_hbe_col)
-    n_ed_rows  <- sum(
+    n_ed_rows <- sum(
       inpatient_admission_data[[ip_hbe_str]] == 1L,
       na.rm = TRUE
     )
@@ -466,7 +488,8 @@ bind_direct_admits <- function(ed_long, inpatient_admission_data, verbose,
       inform_if(
         verbose,
         paste0(
-          n_ed_rows, " row(s) with `HasBeenE = 1` removed from ",
+          n_ed_rows,
+          " row(s) with `HasBeenE = 1` removed from ",
           "`inpatient_admission_data`; these visits are already present ",
           "in `ed_data` and would produce double-counted episodes. ",
           "This is expected behavior when `HasBeenAdmitted = 1` is used ",
@@ -491,7 +514,7 @@ bind_direct_admits <- function(ed_long, inpatient_admission_data, verbose,
     patient_class = "Direct Admit",
     .link_src_row = max(ed_long[[".link_src_row"]], 0L) +
       seq_len(dplyr::n()),
-    .link_pull    = "inpatient"
+    .link_pull = "inpatient"
   )
 
   # A column held as different types in the two pulls (for example a flag
@@ -520,8 +543,11 @@ bind_direct_admits <- function(ed_long, inpatient_admission_data, verbose,
 }
 
 #' @rdname check_inpatient_admission_data
-check_flag_columns_match <- function(ed_long, inpatient_admission_data,
-                                     call = rlang::caller_env()) {
+check_flag_columns_match <- function(
+  ed_long,
+  inpatient_admission_data,
+  call = rlang::caller_env()
+) {
   # ESSENCE derives every HasBeen_ flag as 0 or 1 and never leaves one
   # missing, so a flag present in only one pull means the pulls were queried
   # with different fields. The other pull's rows would carry NA in it, which
@@ -530,9 +556,11 @@ check_flag_columns_match <- function(ed_long, inpatient_admission_data,
   flags_in <- function(data) grep("^has_been_", names(data), value = TRUE)
   ed_flags <- flags_in(ed_long)
   ip_flags <- flags_in(inpatient_admission_data)
-  only_ed  <- setdiff(ed_flags, ip_flags)
-  only_ip  <- setdiff(ip_flags, ed_flags)
-  if (length(only_ed) == 0L && length(only_ip) == 0L) return(invisible(NULL))
+  only_ed <- setdiff(ed_flags, ip_flags)
+  only_ip <- setdiff(ip_flags, ed_flags)
+  if (length(only_ed) == 0L && length(only_ip) == 0L) {
+    return(invisible(NULL))
+  }
 
   list_flags <- function(x) paste0("`", x, "`", collapse = ", ")
   detail <- c(
@@ -548,7 +576,8 @@ check_flag_columns_match <- function(ed_long, inpatient_admission_data,
       paste0(
         "`ed_data` and `inpatient_admission_data` must carry the same ",
         "`HasBeen_` flag columns, but they differ (",
-        paste(detail, collapse = "; "), ")."
+        paste(detail, collapse = "; "),
+        ")."
       ),
       "i" = paste0(
         "A flag in only one pull would be `NA` on the other pull's rows, ",
@@ -572,22 +601,28 @@ inform_same_pull_duplicates <- function(ed_long, episode_id_vec, verbose) {
   if (!all(c(".link_src_row", ".link_pull") %in% names(ed_long))) {
     return(invisible(NULL))
   }
-  sep    <- "\x1f"
+  sep <- "\x1f"
   record <- paste(
-    episode_id_vec, ed_long$.link_pull, ed_long$.link_src_row, sep = sep
+    episode_id_vec,
+    ed_long$.link_pull,
+    ed_long$.link_src_row,
+    sep = sep
   )
-  first  <- !duplicated(record)
+  first <- !duplicated(record)
   episode_of_record <- episode_id_vec[first]
-  pair   <- paste(episode_of_record, ed_long$.link_pull[first], sep = sep)
+  pair <- paste(episode_of_record, ed_long$.link_pull[first], sep = sep)
   n_episodes <- length(unique(
     episode_of_record[pair %in% pair[duplicated(pair)]]
   ))
-  if (n_episodes == 0L) return(invisible(NULL))
+  if (n_episodes == 0L) {
+    return(invisible(NULL))
+  }
 
   inform_if(
     verbose,
     paste0(
-      n_episodes, " episode(s) hold more than one record from the same pull ",
+      n_episodes,
+      " episode(s) hold more than one record from the same pull ",
       "(the same facility and visit more than once in `ed_data` or in ",
       "`inpatient_admission_data`). They are merged into one episode, and ",
       "a field not named in `merge_fields` keeps only the primary row's ",
@@ -611,12 +646,17 @@ as_text_cols <- function(data, cols) {
 }
 
 #' @rdname check_inpatient_admission_data
-check_linking_columns <- function(inpatient_admission_data, key_cols,
-                                  call = rlang::caller_env()) {
+check_linking_columns <- function(
+  inpatient_admission_data,
+  key_cols,
+  call = rlang::caller_env()
+) {
   # A key absent from the inpatient pull would bind as NA, give every
   # inpatient row its own episode, and quietly defeat the linkage ----
   missing_keys <- setdiff(key_cols, names(inpatient_admission_data))
-  if (length(missing_keys) == 0L) return(invisible(NULL))
+  if (length(missing_keys) == 0L) {
+    return(invisible(NULL))
+  }
 
   rlang::abort(
     c(
@@ -645,7 +685,7 @@ add_class_time <- function(ed_long) {
     ed_long$.class_time <- as.POSIXct(rep(NA_character_, nrow(ed_long)))
   }
 
-  has_vdt  <- "c_visit_date_time" %in% names(ed_long)
+  has_vdt <- "c_visit_date_time" %in% names(ed_long)
   has_date <- "date" %in% names(ed_long)
   has_time <- "time" %in% names(ed_long)
 
@@ -691,8 +731,14 @@ add_class_time <- function(ed_long) {
 }
 
 #' @rdname check_inpatient_admission_data
-build_episode_ids <- function(ed_long, fac_col_str, visit_col_str,
-                              has_fallback, fallback_col_str, verbose) {
+build_episode_ids <- function(
+  ed_long,
+  fac_col_str,
+  visit_col_str,
+  has_fallback,
+  fallback_col_str,
+  verbose
+) {
   key_has_na <- is.na(ed_long[[fac_col_str]]) | is.na(ed_long[[visit_col_str]])
 
   uses_fallback <- if (has_fallback) {
@@ -714,29 +760,41 @@ build_episode_ids <- function(ed_long, fac_col_str, visit_col_str,
   }
 
   inform_na_key_rows(
-    length(unique(src_row[still_na_key])), fac_col_str, visit_col_str,
+    length(unique(src_row[still_na_key])),
+    fac_col_str,
+    visit_col_str,
     function(...) inform_if(verbose, ...)
   )
   if (any(uses_fallback)) {
     inform_if(
       verbose,
       paste0(
-        sum(uses_fallback), " row(s) with a missing `", visit_col_str,
-        "` value matched another row via `", fallback_col_str,
+        sum(uses_fallback),
+        " row(s) with a missing `",
+        visit_col_str,
+        "` value matched another row via `",
+        fallback_col_str,
         "` and were treated as one episode."
       )
     )
   }
 
   group_id <- na_safe_group_id(
-    ed_long, c(fac_col_str, visit_col_str), row_id = src_row
+    ed_long,
+    c(fac_col_str, visit_col_str),
+    row_id = src_row
   )
 
-  normal_episode_id  <- paste(
-    ed_long[[fac_col_str]], ed_long[[visit_col_str]], sep = "_"
+  normal_episode_id <- paste(
+    ed_long[[fac_col_str]],
+    ed_long[[visit_col_str]],
+    sep = "_"
   )
-  na_key_episode_id  <- paste(
-    ed_long[[fac_col_str]], ed_long[[visit_col_str]], group_id, sep = "_"
+  na_key_episode_id <- paste(
+    ed_long[[fac_col_str]],
+    ed_long[[visit_col_str]],
+    group_id,
+    sep = "_"
   )
   fallback_episode_id <- if (has_fallback) {
     paste(ed_long[[fac_col_str]], ed_long[[fallback_col_str]], "fb", sep = "_")
@@ -746,9 +804,9 @@ build_episode_ids <- function(ed_long, fac_col_str, visit_col_str,
   # Precedence: fallback match, then unmatchable NA-key singleton, then the
   # normal key; which() treats an NA flag as FALSE ----
   episode_id_vec <- normal_episode_id
-  na_key_idx     <- which(still_na_key)
-  fallback_idx   <- which(uses_fallback)
-  episode_id_vec[na_key_idx]   <- na_key_episode_id[na_key_idx]
+  na_key_idx <- which(still_na_key)
+  fallback_idx <- which(uses_fallback)
+  episode_id_vec[na_key_idx] <- na_key_episode_id[na_key_idx]
   episode_id_vec[fallback_idx] <- fallback_episode_id[fallback_idx]
 
   # Joining with "_" can give two different keys one id ("St_Mary" + "1_2"
@@ -759,15 +817,19 @@ build_episode_ids <- function(ed_long, fac_col_str, visit_col_str,
   key[na_key_idx] <- na_key_episode_id[na_key_idx]
   if (has_fallback) {
     key[fallback_idx] <- paste(
-      "fb", ed_long[[fac_col_str]][fallback_idx],
-      ed_long[[fallback_col_str]][fallback_idx], sep = "\x1f"
+      "fb",
+      ed_long[[fac_col_str]][fallback_idx],
+      ed_long[[fallback_col_str]][fallback_idx],
+      sep = "\x1f"
     )
   }
   n_keys <- tapply(key, episode_id_vec, \(x) length(unique(x)))
-  clash  <- n_keys[episode_id_vec] > 1L
+  clash <- n_keys[episode_id_vec] > 1L
   if (any(clash)) {
     episode_id_vec[clash] <- paste(
-      episode_id_vec[clash], match(key[clash], unique(key[clash])), sep = "_"
+      episode_id_vec[clash],
+      match(key[clash], unique(key[clash])),
+      sep = "_"
     )
   }
 
@@ -783,21 +845,28 @@ add_episode_metadata <- function(ed_long, episode_id_vec) {
 
   ed_long |>
     dplyr::mutate(
-      .episode_id             = episode_id_vec,
+      .episode_id = episode_id_vec,
       .patient_class_sequence = episode_class_sequence(
-        episode_code, patient_class, .class_time
+        episode_code,
+        patient_class,
+        .class_time
       ),
-      .episode_n_rows         = tabulate(episode_code)[episode_code],
-      .index_encounter        = episode_primary_row(
-        episode_code, patient_class
+      .episode_n_rows = tabulate(episode_code)[episode_code],
+      .index_encounter = episode_primary_row(
+        episode_code,
+        patient_class
       )
     ) |>
     dplyr::select(-.class_time, -dplyr::any_of(".link_src_row"))
 }
 
 #' @rdname check_inpatient_admission_data
-collapse_episodes <- function(result, merge_fields, merge_delimiter,
-                              call = rlang::caller_env()) {
+collapse_episodes <- function(
+  result,
+  merge_fields,
+  merge_delimiter,
+  call = rlang::caller_env()
+) {
   has_been_cols <- grep("^has_been_", names(result), value = TRUE)
 
   # Every column gets a rule: the caller's `merge_fields`, else the table of
@@ -813,7 +882,8 @@ collapse_episodes <- function(result, merge_fields, merge_delimiter,
       c(
         paste0(
           "`merge_fields` names column(s) that are not merged: ",
-          paste0("`", unmatched, "`", collapse = ", "), "."
+          paste0("`", unmatched, "`", collapse = ", "),
+          "."
         ),
         "i" = paste0(
           "Check the spelling and that the column is in `ed_data`. ",
@@ -840,7 +910,7 @@ collapse_episodes <- function(result, merge_fields, merge_delimiter,
   # linkage have >1 row). Only that smaller multi-row subset needs the
   # reconciliation below ----
   single_row <- dplyr::filter(result, .data[[".episode_n_rows"]] == 1L)
-  multi_row  <- dplyr::filter(result, .data[[".episode_n_rows"]] > 1L)
+  multi_row <- dplyr::filter(result, .data[[".episode_n_rows"]] > 1L)
 
   # The first field merged with prefer_severity decides which record's values
   # the follow_severity fields, and the discharge and death times, take; NA
@@ -852,14 +922,21 @@ collapse_episodes <- function(result, merge_fields, merge_delimiter,
     # DECEASED disposition, is flagged before the rows are reconciled, so it
     # holds under any merge strategy ----
     disposition_cols <- union(
-      "disposition_category", severity_col[!is.na(severity_col)]
+      "disposition_category",
+      severity_col[!is.na(severity_col)]
     )
     multi_row$.episode_died <- episode_died_flag(multi_row, disposition_cols)
     multi_row <- merge_linked_episodes(
-      multi_row, rules, merge_delimiter, severity_col, has_been_cols
+      multi_row,
+      rules,
+      merge_delimiter,
+      severity_col,
+      has_been_cols
     )
     multi_row <- mark_episode_deaths(
-      multi_row, reference = result, disposition_cols = disposition_cols
+      multi_row,
+      reference = result,
+      disposition_cols = disposition_cols
     )
   }
 

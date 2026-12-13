@@ -35,19 +35,19 @@ spec <- utils::read.csv(csv_path, stringsAsFactors = FALSE, na.strings = "")
 
 # CSV strategy -> engine strategy
 engine <- c(
-  winner_keeps             = "prefer_informative",
+  winner_keeps = "prefer_informative",
   winner_keeps_disposition = "prefer_informative_disposition",
-  concat                   = "concat",
-  prefer_yes               = "prefer_yes",
-  min                      = "earliest",
-  max                      = "max",
-  primary                  = "prefer_primary",
-  union_delimited          = "union_delimited",
-  union_ccdd               = "union_ccdd",
-  follow                   = "follow",
-  recompute_length         = "recompute_length",
-  death_rule               = "prefer_yes",
-  prefer_severity          = "prefer_severity"
+  concat = "concat",
+  prefer_yes = "prefer_yes",
+  min = "earliest",
+  max = "max",
+  primary = "prefer_primary",
+  union_delimited = "union_delimited",
+  union_ccdd = "union_ccdd",
+  follow = "follow",
+  recompute_length = "recompute_length",
+  death_rule = "prefer_yes",
+  prefer_severity = "prefer_severity"
 )
 
 spec <- spec[spec$strategy != "excluded", , drop = FALSE]
@@ -58,28 +58,35 @@ stopifnot(all(spec$strategy %in% names(engine)))
 # genuine collisions between two API names
 clean <- function(x) {
   vapply(
-    x, function(s) janitor::make_clean_names(s), character(1L),
+    x,
+    function(s) janitor::make_clean_names(s),
+    character(1L),
     USE.NAMES = FALSE
   )
 }
 
 merge_field_table <- data.frame(
-  name     = clean(spec$api_name),
+  name = clean(spec$api_name),
   strategy = unname(engine[spec$strategy]),
-  follow   = ifelse(
-    is.na(spec$follow_source), NA_character_, clean(spec$follow_source)
+  follow = ifelse(
+    is.na(spec$follow_source),
+    NA_character_,
+    clean(spec$follow_source)
   ),
   stringsAsFactors = FALSE
 )
 merge_field_table$loose <- gsub("[^a-z0-9]", "", tolower(spec$api_name))
 # the field's name as ESSENCE spells it, for messages
-merge_field_table$api   <- spec$api_name
+merge_field_table$api <- spec$api_name
 
 # Two API names can clean to the same name; keep the first so a lookup is
 # unambiguous, and say so
 dups <- merge_field_table$name[duplicated(merge_field_table$name)]
 if (length(dups) > 0L) {
-  message("Duplicate clean names dropped: ", paste(unique(dups), collapse = ", "))
+  message(
+    "Duplicate clean names dropped: ",
+    paste(unique(dups), collapse = ", ")
+  )
   merge_field_table <- merge_field_table[!duplicated(merge_field_table$name), ]
 }
 
@@ -93,6 +100,9 @@ stopifnot(
 rownames(merge_field_table) <- NULL
 save(merge_field_table, file = "R/sysdata.rda", compress = "xz", version = 2)
 message(
-  "Wrote R/sysdata.rda: ", nrow(merge_field_table), " fields, ",
-  sum(merge_field_table$strategy == "follow"), " follow rows"
+  "Wrote R/sysdata.rda: ",
+  nrow(merge_field_table),
+  " fields, ",
+  sum(merge_field_table$strategy == "follow"),
+  " follow rows"
 )

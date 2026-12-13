@@ -1,4 +1,3 @@
-
 # dedupe() ----
 #' Remove duplicate records from an ESSENCE data pull
 #'
@@ -143,14 +142,15 @@
 #' @seealso [summarize_duplicates()] to count duplicates before deduplication;
 #'   [classify_duplicates()] to understand duplication mechanisms.
 #' @export
-dedupe <- function(data,
-                   facility_col = NULL,
-                   visit_col    = Visit_ID,
-                   order_by     = NULL,
-                   keep         = c("first", "last", "most_complete"),
-                   clean_names  = TRUE,
-                   verbose      = TRUE) {
-
+dedupe <- function(
+  data,
+  facility_col = NULL,
+  visit_col = Visit_ID,
+  order_by = NULL,
+  keep = c("first", "last", "most_complete"),
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_flag(clean_names)
   check_flag(verbose)
@@ -158,27 +158,36 @@ dedupe <- function(data,
   # facility_col defaults to NULL (rather than a fixed column) so the
   # printed signature/Usage line doesn't misrepresent the smart default
   # below as a plain HospitalName default ----
-  facility_col_sym     <- capture_col_sym(rlang::enquo(facility_col))
+  facility_col_sym <- capture_col_sym(rlang::enquo(facility_col))
   facility_col_missing <- is.null(facility_col_sym)
 
   keep <- rlang::arg_match(keep)
 
   # Normalize names upfront ----
   original_names <- names(data)
-  data           <- clean_names_safe(data)
-  facility_col   <- resolve_facility_col(
-    data, facility_col_sym, facility_col_missing
+  data <- clean_names_safe(data)
+  facility_col <- resolve_facility_col(
+    data,
+    facility_col_sym,
+    facility_col_missing
   )
-  visit_col      <- resolve_col(data, rlang::ensym(visit_col))
+  visit_col <- resolve_col(data, rlang::ensym(visit_col))
 
   # Apply the optional order_by, then keep one row per facility x visit
   # group according to `keep` ----
   data <- sort_for_dedupe(
-    data, facility_col, visit_col, rlang::enquo(order_by), keep
+    data,
+    facility_col,
+    visit_col,
+    rlang::enquo(order_by),
+    keep
   )
 
   deduped <- keep_group_rows(
-    data, rlang::as_string(facility_col), rlang::as_string(visit_col), keep,
+    data,
+    rlang::as_string(facility_col),
+    rlang::as_string(visit_col),
+    keep,
     verbose
   )
 

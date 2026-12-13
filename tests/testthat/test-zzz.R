@@ -1,4 +1,3 @@
-
 # test-zzz.R ----
 
 test_that(".onAttach() suppresses the startup message when sysPrep.quiet = TRUE", {

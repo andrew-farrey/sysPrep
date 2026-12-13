@@ -77,7 +77,9 @@
 #' @keywords internal
 parse_mdt_updates <- function(mdt_str, n_classes) {
   out <- rep(NA_character_, n_classes)
-  if (is.na(mdt_str) || mdt_str == "") return(out)
+  if (is.na(mdt_str) || mdt_str == "") {
+    return(out)
+  }
 
   segments <- trimws(strsplit(mdt_str, "|", fixed = TRUE)[[1]])
   for (seg in segments[nzchar(segments)]) {
@@ -90,27 +92,37 @@ parse_mdt_updates <- function(mdt_str, n_classes) {
 #' @rdname parse_mdt_updates
 parse_mdt_segment <- function(seg, n_classes) {
   m <- regmatches(seg, regexec("^\\{(\\d+)\\}\\s*;\\s*([^;]+)", seg))[[1]]
-  if (length(m) != 3L) return(NULL)
+  if (length(m) != 3L) {
+    return(NULL)
+  }
 
   idx <- suppressWarnings(as.integer(m[2]))
-  if (is.na(idx) || idx < 1L || idx > n_classes) return(NULL)
+  if (is.na(idx) || idx < 1L || idx > n_classes) {
+    return(NULL)
+  }
 
   list(idx = idx, time = trimws(m[3]))
 }
 
 #' @rdname parse_mdt_updates
 safe_as_posixct <- function(x) {
-  if (inherits(x, "POSIXct")) return(x)
+  if (inherits(x, "POSIXct")) {
+    return(x)
+  }
 
   formats <- c(
-    "%Y-%m-%dT%H:%M:%OS", "%Y-%m-%d %H:%M:%OS",
-    "%Y-%m-%dT%H:%M",     "%Y-%m-%d %H:%M",
+    "%Y-%m-%dT%H:%M:%OS",
+    "%Y-%m-%d %H:%M:%OS",
+    "%Y-%m-%dT%H:%M",
+    "%Y-%m-%d %H:%M",
     "%Y-%m-%d",
-    "%m/%d/%Y %H:%M:%OS", "%m/%d/%Y %H:%M", "%m/%d/%Y"
+    "%m/%d/%Y %H:%M:%OS",
+    "%m/%d/%Y %H:%M",
+    "%m/%d/%Y"
   )
 
   x_clean <- sub("Z$", "", trimws(as.character(x)))
-  result  <- as.POSIXct(rep(NA_character_, length(x_clean)))
+  result <- as.POSIXct(rep(NA_character_, length(x_clean)))
 
   # Vectorized per-format fill: try each format against the whole vector at
   # once (one C-level strptime() pass) and only keep trying remaining
@@ -120,12 +132,14 @@ safe_as_posixct <- function(x) {
   # is what made this the dominant cost on a full year of data ----
   remaining <- !is.na(x_clean) & x_clean != ""
   for (fmt in formats) {
-    if (!any(remaining)) break
+    if (!any(remaining)) {
+      break
+    }
     parsed <- suppressWarnings(as.POSIXct(x_clean[remaining], format = fmt))
     ok <- !is.na(parsed)
     if (any(ok)) {
-      idx            <- which(remaining)[ok]
-      result[idx]    <- parsed[ok]
+      idx <- which(remaining)[ok]
+      result[idx] <- parsed[ok]
       remaining[idx] <- FALSE
     }
   }
@@ -135,9 +149,11 @@ safe_as_posixct <- function(x) {
 
 #' @rdname parse_mdt_updates
 episode_class_sequence <- function(episode, patient_class, class_time) {
-  ep   <- match(episode, unique(episode))
+  ep <- match(episode, unique(episode))
   keep <- !is.na(patient_class)
-  if (!any(keep)) return(rep(NA_character_, length(episode)))
+  if (!any(keep)) {
+    return(rep(NA_character_, length(episode)))
+  }
 
   # One row per episode x class, holding the earliest time that class occurs
   # at (NA when none of its rows has a time). Sorting by time with NAs last
@@ -145,8 +161,8 @@ episode_class_sequence <- function(episode, patient_class, class_time) {
   # R-level loop ----
   d <- data.frame(
     episode = ep[keep],
-    class   = patient_class[keep],
-    time    = class_time[keep],
+    class = patient_class[keep],
+    time = class_time[keep],
     stringsAsFactors = FALSE
   )
   d <- d[order(d$episode, d$class, d$time, na.last = TRUE), ]
@@ -159,7 +175,10 @@ episode_class_sequence <- function(episode, patient_class, class_time) {
   # Every row of an episode shares its sequence, including a row whose own
   # class is NA; an episode with no class at all gets NA ----
   sequences <- vapply(
-    split(d$class, d$episode), paste, character(1L), collapse = "->"
+    split(d$class, d$episode),
+    paste,
+    character(1L),
+    collapse = "->"
   )
   unname(sequences[match(as.character(ep), names(sequences))])
 }
@@ -167,16 +186,18 @@ episode_class_sequence <- function(episode, patient_class, class_time) {
 #' @rdname parse_mdt_updates
 pick_primary_row_index <- function(patient_classes) {
   ed_idx <- which(patient_classes == "ED")
-  if (length(ed_idx) > 0L) return(ed_idx[1])
+  if (length(ed_idx) > 0L) {
+    return(ed_idx[1])
+  }
   1L
 }
 
 #' @rdname parse_mdt_updates
 episode_primary_row <- function(episode, patient_class) {
-  ep        <- match(episode, unique(episode))
+  ep <- match(episode, unique(episode))
   first_row <- match(seq_len(max(ep, 0L)), ep)
 
-  ed_rows  <- which(patient_class == "ED")
+  ed_rows <- which(patient_class == "ED")
   first_ed <- ed_rows[!duplicated(ep[ed_rows])]
   first_row[ep[first_ed]] <- first_ed
 
@@ -298,18 +319,28 @@ episode_primary_row <- function(episode, patient_class) {
 #'   names.
 #' @keywords internal
 merge_strategies <- c(
-  "concat", "union_delimited", "union_ccdd", "prefer_yes", "prefer_admission",
-  "prefer_severity", "follow_severity", "prefer_primary",
-  "prefer_informative", "earliest", "max"
+  "concat",
+  "union_delimited",
+  "union_ccdd",
+  "prefer_yes",
+  "prefer_admission",
+  "prefer_severity",
+  "follow_severity",
+  "prefer_primary",
+  "prefer_informative",
+  "earliest",
+  "max"
 )
 
 #' @rdname merge_strategies
 check_merge_fields <- function(merge_fields, call = rlang::caller_env()) {
-  if (is.null(merge_fields)) return(invisible(merge_fields))
+  if (is.null(merge_fields)) {
+    return(invisible(merge_fields))
+  }
   nms <- names(merge_fields)
   is_named_chr <- is.character(merge_fields) &&
     (length(merge_fields) == 0L ||
-       (!is.null(nms) && !anyNA(nms) && all(nzchar(nms))))
+      (!is.null(nms) && !anyNA(nms) && all(nzchar(nms))))
   if (!is_named_chr) {
     rlang::abort(
       c(
@@ -331,8 +362,11 @@ check_merge_fields <- function(merge_fields, call = rlang::caller_env()) {
     rlang::abort(
       paste0(
         "Invalid merge strategy/strategies in `merge_fields`: ",
-        paste(unique(invalid_strategies), collapse = ", "), ". ",
-        "Valid strategies: ", paste(merge_strategies, collapse = ", "), "."
+        paste(unique(invalid_strategies), collapse = ", "),
+        ". ",
+        "Valid strategies: ",
+        paste(merge_strategies, collapse = ", "),
+        "."
       ),
       call = call
     )
@@ -341,47 +375,69 @@ check_merge_fields <- function(merge_fields, call = rlang::caller_env()) {
 }
 
 #' @rdname merge_strategies
-merge_field_value <- function(values, patient_classes, primary_value,
-                              strategy, delimiter,
-                              severity_row = NA_integer_,
-                              from_inpatient = rep(FALSE, length(values))) {
+merge_field_value <- function(
+  values,
+  patient_classes,
+  primary_value,
+  strategy,
+  delimiter,
+  severity_row = NA_integer_,
+  from_inpatient = rep(FALSE, length(values))
+) {
   switch(
     strategy,
-    concat           = merge_concat(values, primary_value),
-    union_delimited  = merge_union_delimited(values, delimiter),
-    union_ccdd       = merge_union_ccdd(values, delimiter),
-    prefer_yes       = merge_prefer_yes(values, primary_value),
-    prefer_primary   = merge_prefer_primary(primary_value),
+    concat = merge_concat(values, primary_value),
+    union_delimited = merge_union_delimited(values, delimiter),
+    union_ccdd = merge_union_ccdd(values, delimiter),
+    prefer_yes = merge_prefer_yes(values, primary_value),
+    prefer_primary = merge_prefer_primary(primary_value),
     prefer_informative = merge_prefer_informative(values, primary_value),
-    earliest         = merge_earliest(values, primary_value),
-    max              = merge_max(values, primary_value),
+    earliest = merge_earliest(values, primary_value),
+    max = merge_max(values, primary_value),
     prefer_admission = merge_prefer_admission(
-      values, patient_classes, primary_value
+      values,
+      patient_classes,
+      primary_value
     ),
-    prefer_severity  = merge_prefer_severity(
-      values, patient_classes, primary_value, from_inpatient
+    prefer_severity = merge_prefer_severity(
+      values,
+      patient_classes,
+      primary_value,
+      from_inpatient
     ),
-    follow_severity  = merge_follow_severity(
-      values, patient_classes, primary_value, severity_row
+    follow_severity = merge_follow_severity(
+      values,
+      patient_classes,
+      primary_value,
+      severity_row
     ),
     rlang::abort(
       paste0(
-        "Unknown merge strategy `", strategy, "` in `merge_fields`. ",
-        "Valid strategies: ", paste(merge_strategies, collapse = ", "), "."
+        "Unknown merge strategy `",
+        strategy,
+        "` in `merge_fields`. ",
+        "Valid strategies: ",
+        paste(merge_strategies, collapse = ", "),
+        "."
       )
     )
   )
 }
 
 #' @rdname merge_strategies
-merge_concat <- function(values, primary_value,
-                         informative = is_informative(values),
-                         primary_informative = is_informative(primary_value)) {
+merge_concat <- function(
+  values,
+  primary_value,
+  informative = is_informative(values),
+  primary_informative = is_informative(primary_value)
+) {
   # Blank text and placeholders such as "None" say nothing, so they are
   # neither kept nor appended. The two `informative` arguments let a caller
   # that has already classified a whole column skip doing it per episode ----
   values <- values[informative]
-  if (length(values) == 0L) return(primary_value)
+  if (length(values) == 0L) {
+    return(primary_value)
+  }
 
   base <- if (primary_informative) primary_value else values[1]
 
@@ -403,7 +459,9 @@ contains_whole <- function(text, value) {
     tolower(regmatches(x, gregexpr("[[:alnum:]]+([.][[:alnum:]]+)*", x))[[1]])
   }
   value_tokens <- tokenize(value)
-  if (length(value_tokens) == 0L) return(grepl(value, text, fixed = TRUE))
+  if (length(value_tokens) == 0L) {
+    return(grepl(value, text, fixed = TRUE))
+  }
 
   # Cheap rejection first: the value's words can only be found as whole words
   # if each is at least a substring of the text, which is one fixed-string
@@ -414,8 +472,10 @@ contains_whole <- function(text, value) {
   }
 
   text_tokens <- tokenize(text)
-  width       <- length(value_tokens)
-  if (length(text_tokens) < width) return(FALSE)
+  width <- length(value_tokens)
+  if (length(text_tokens) < width) {
+    return(FALSE)
+  }
 
   starts <- seq_len(length(text_tokens) - width + 1L)
   any(vapply(
@@ -428,7 +488,9 @@ contains_whole <- function(text, value) {
 #' @rdname merge_strategies
 merge_union_delimited <- function(values, delimiter) {
   values <- values[!is.na(values) & values != ""]
-  if (length(values) == 0L) return(NA_character_)
+  if (length(values) == 0L) {
+    return(NA_character_)
+  }
 
   parts <- unlist(strsplit(values, delimiter, fixed = TRUE))
   parts <- trimws(parts)
@@ -440,7 +502,7 @@ merge_union_delimited <- function(values, delimiter) {
   # fields are) keeps that form when every value had it; otherwise the lists
   # are joined as they always were ----
   trimmed <- trimws(values)
-  outer   <- startsWith(trimmed, delimiter) & endsWith(trimmed, delimiter)
+  outer <- startsWith(trimmed, delimiter) & endsWith(trimmed, delimiter)
   if (all(outer) && nzchar(merged)) {
     merged <- paste0(delimiter, merged, delimiter)
   }
@@ -450,7 +512,9 @@ merge_union_delimited <- function(values, delimiter) {
 #' @rdname merge_strategies
 merge_union_ccdd <- function(values, delimiter) {
   values <- values[!is.na(values) & values != ""]
-  if (length(values) == 0L) return(NA_character_)
+  if (length(values) == 0L) {
+    return(NA_character_)
+  }
 
   # Vectorized across all of this group's values at once, rather than
   # calling strsplit()/trimws() per value in a loop; trimws() compiles a
@@ -458,8 +522,8 @@ merge_union_ccdd <- function(values, delimiter) {
   # episode, so per-value looping is the difference between O(episodes)
   # and O(episodes x rows-per-episode) regex compiles on a full year of
   # data ----
-  halves    <- strsplit(values, "|", fixed = TRUE)
-  half_at   <- function(i) {
+  halves <- strsplit(values, "|", fixed = TRUE)
+  half_at <- function(i) {
     vapply(halves, function(h) if (length(h) >= i) h[i] else "", character(1L))
   }
   cc_halves <- half_at(1L)
@@ -469,7 +533,9 @@ merge_union_ccdd <- function(values, delimiter) {
   dd_halves <- dd_halves[nzchar(dd_halves)]
 
   split_parts <- function(x) {
-    if (length(x) == 0L) return(character(0))
+    if (length(x) == 0L) {
+      return(character(0))
+    }
     trimws(unlist(strsplit(x, delimiter, fixed = TRUE), use.names = FALSE))
   }
   cc_parts <- split_parts(cc_halves)
@@ -479,16 +545,19 @@ merge_union_ccdd <- function(values, delimiter) {
   dd_parts <- unique(dd_parts[nzchar(dd_parts)])
 
   paste0(
-    paste(cc_parts, collapse = delimiter), "|",
+    paste(cc_parts, collapse = delimiter),
+    "|",
     paste(dd_parts, collapse = delimiter)
   )
 }
 
 #' @rdname merge_strategies
 merge_prefer_yes <- function(values, primary_value) {
-  values_clean  <- values[!is.na(values)]
+  values_clean <- values[!is.na(values)]
   is_affirmative <- tolower(as.character(values_clean)) %in% c("yes", "1")
-  if (any(is_affirmative)) return(values_clean[is_affirmative][1])
+  if (any(is_affirmative)) {
+    return(values_clean[is_affirmative][1])
+  }
   primary_value
 }
 
@@ -498,7 +567,9 @@ merge_prefer_admission <- function(values, patient_classes, primary_value) {
   admission_idx <- which(
     patient_classes %in% admission_classes & !is.na(values) & values != ""
   )
-  if (length(admission_idx) > 0L) return(values[admission_idx[1]])
+  if (length(admission_idx) > 0L) {
+    return(values[admission_idx[1]])
+  }
   primary_value
 }
 
@@ -517,17 +588,23 @@ disposition_severity <- function(x) {
   # outcomes and rank lowest, so they never replace a known one. A value
   # outside the list ranks with ADMIT and DISCHARGED ----
   value <- toupper(trimws(as.character(x)))
-  rank  <- rep(1L, length(value))
+  rank <- rep(1L, length(value))
   rank[value %in% "DECEASED"] <- 2L
   rank[is.na(value) | value %in% c("", "UNKNOWN", "NONE")] <- 0L
   rank
 }
 
 #' @rdname merge_strategies
-severity_row_index <- function(values, patient_classes, primary_value,
-                               from_inpatient = rep(FALSE, length(values))) {
+severity_row_index <- function(
+  values,
+  patient_classes,
+  primary_value,
+  from_inpatient = rep(FALSE, length(values))
+) {
   severity <- disposition_severity(values)
-  if (all(severity == 0L)) return(NA_integer_)
+  if (all(severity == 0L)) {
+    return(NA_integer_)
+  }
 
   # The most severe disposition wins whichever record carries it. Among
   # equally severe values the inpatient pull's record wins (the ED record
@@ -536,10 +613,14 @@ severity_row_index <- function(values, patient_classes, primary_value,
   # admission-class row, then the primary row's, then the first ----
   top_idx <- which(severity == max(severity))
   inpatient_idx <- top_idx[from_inpatient[top_idx]]
-  if (length(inpatient_idx) > 0L) return(inpatient_idx[1L])
+  if (length(inpatient_idx) > 0L) {
+    return(inpatient_idx[1L])
+  }
   admission_classes <- c("Inpatient", "Direct Admit", "Admitted")
   admitted_idx <- top_idx[patient_classes[top_idx] %in% admission_classes]
-  if (length(admitted_idx) > 0L) return(admitted_idx[1L])
+  if (length(admitted_idx) > 0L) {
+    return(admitted_idx[1L])
+  }
   if (!is.na(primary_value) && primary_value %in% values[top_idx]) {
     return(top_idx[match(primary_value, values[top_idx])])
   }
@@ -547,18 +628,31 @@ severity_row_index <- function(values, patient_classes, primary_value,
 }
 
 #' @rdname merge_strategies
-merge_prefer_severity <- function(values, patient_classes, primary_value,
-                                  from_inpatient = rep(FALSE, length(values))) {
+merge_prefer_severity <- function(
+  values,
+  patient_classes,
+  primary_value,
+  from_inpatient = rep(FALSE, length(values))
+) {
   row <- severity_row_index(
-    values, patient_classes, primary_value, from_inpatient
+    values,
+    patient_classes,
+    primary_value,
+    from_inpatient
   )
-  if (is.na(row)) return(primary_value)
+  if (is.na(row)) {
+    return(primary_value)
+  }
   values[row]
 }
 
 #' @rdname merge_strategies
-merge_follow_severity <- function(values, patient_classes, primary_value,
-                                  severity_row) {
+merge_follow_severity <- function(
+  values,
+  patient_classes,
+  primary_value,
+  severity_row
+) {
   # A companion field (Discharge_Disposition) keeps the value from the very
   # record whose DispositionCategory won, so the two agree. When
   # that record has no value, the usual prefer_admission value is used
@@ -589,27 +683,34 @@ episode_died_flag <- function(rows, disposition_cols) {
 }
 
 #' @rdname merge_strategies
-mark_episode_deaths <- function(result, reference = result,
-                                disposition_cols = "disposition_category") {
+mark_episode_deaths <- function(
+  result,
+  reference = result,
+  disposition_cols = "disposition_category"
+) {
   # Every episode flagged by episode_died_flag() leaves with C_Death
   # affirmative and a DECEASED disposition, whatever the two fields merged
   # to, so a death recorded on only one record is never lost and the two
   # fields never disagree about it. The flag column is consumed here ----
   died <- result[[".episode_died"]] %in% TRUE
   result[[".episode_died"]] <- NULL
-  if (!any(died)) return(result)
+  if (!any(died)) {
+    return(result)
+  }
 
   for (col in intersect(disposition_cols, names(result))) {
     result[[col]] <- as.character(result[[col]])
     result[[col]][died] <- "DECEASED"
   }
-  if (!"c_death" %in% names(result)) return(result)
+  if (!"c_death" %in% names(result)) {
+    return(result)
+  }
 
   # The coding is read from the whole column (`reference`), not just the
   # linked episodes: a text column holding only "0"/"1" stays 0/1 coded even
   # when every linked row says "0" ----
   coding <- reference[["c_death"]]
-  seen   <- tolower(as.character(coding[!is.na(coding)]))
+  seen <- tolower(as.character(coding[!is.na(coding)]))
   yes <- if (is.integer(coding)) {
     1L
   } else if (is.numeric(coding)) {
@@ -620,7 +721,7 @@ mark_episode_deaths <- function(result, reference = result,
     "Yes"
   }
   current <- result[["c_death"]]
-  is_yes  <- tolower(as.character(current)) %in% c("yes", "1")
+  is_yes <- tolower(as.character(current)) %in% c("yes", "1")
   result[["c_death"]][died & !is_yes] <- yes
   result
 }

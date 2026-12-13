@@ -93,19 +93,22 @@
 #'   column names restored or normalized.
 #' @keywords internal
 resolve_col <- function(data, col_sym, call = rlang::caller_env()) {
-
   col_str <- rlang::as_string(col_sym)
-  nms     <- names(data)
+  nms <- names(data)
 
   # 1. Direct match first (fast path) ----
-  if (col_str %in% nms) return(rlang::sym(col_str))
+  if (col_str %in% nms) {
+    return(rlang::sym(col_str))
+  }
 
   # 2. Normalize both sides to snake_case and match ----
   clean_provided <- janitor::make_clean_names(col_str)
-  clean_nms      <- janitor::make_clean_names(nms)
-  match_idx      <- which(clean_nms == clean_provided)
+  clean_nms <- janitor::make_clean_names(nms)
+  match_idx <- which(clean_nms == clean_provided)
 
-  if (length(match_idx) == 1L) return(rlang::sym(nms[match_idx]))
+  if (length(match_idx) == 1L) {
+    return(rlang::sym(nms[match_idx]))
+  }
 
   rlang::abort(
     c(
@@ -131,8 +134,12 @@ resolve_col_str <- function(data, col_sym, call = rlang::caller_env()) {
 }
 
 #' @rdname resolve_col
-resolve_facility_col <- function(data, facility_col_sym, facility_col_missing,
-                                 call = rlang::caller_env()) {
+resolve_facility_col <- function(
+  data,
+  facility_col_sym,
+  facility_col_missing,
+  call = rlang::caller_env()
+) {
   if (facility_col_missing) {
     hospital_id_sym <- resolve_col_optional(data, rlang::sym("Hospital"))
     if (!is.null(hospital_id_sym)) {
@@ -144,24 +151,39 @@ resolve_facility_col <- function(data, facility_col_sym, facility_col_missing,
 }
 
 #' @rdname resolve_col
-resolve_facility_col_str <- function(data, facility_col_sym,
-                                     facility_col_missing,
-                                     call = rlang::caller_env()) {
+resolve_facility_col_str <- function(
+  data,
+  facility_col_sym,
+  facility_col_missing,
+  call = rlang::caller_env()
+) {
   rlang::as_string(
     resolve_facility_col(
-      data, facility_col_sym, facility_col_missing, call = call
+      data,
+      facility_col_sym,
+      facility_col_missing,
+      call = call
     )
   )
 }
 
 #' @rdname resolve_col
-capture_col_sym <- function(col_quo, arg = "facility_col",
-                            call = rlang::caller_env()) {
-  if (rlang::quo_is_null(col_quo)) return(NULL)
+capture_col_sym <- function(
+  col_quo,
+  arg = "facility_col",
+  call = rlang::caller_env()
+) {
+  if (rlang::quo_is_null(col_quo)) {
+    return(NULL)
+  }
 
   expr <- rlang::quo_get_expr(col_quo)
-  if (rlang::is_symbol(expr)) return(expr)
-  if (rlang::is_string(expr)) return(rlang::sym(expr))
+  if (rlang::is_symbol(expr)) {
+    return(expr)
+  }
+  if (rlang::is_string(expr)) {
+    return(rlang::sym(expr))
+  }
 
   rlang::abort(
     c(
@@ -180,13 +202,13 @@ as_string_or_null <- function(col_sym) {
 #' @rdname resolve_col
 clean_names_safe <- function(data) {
   dot_cols <- grep("^\\.", names(data), value = TRUE)
-  data     <- janitor::clean_names(data)
+  data <- janitor::clean_names(data)
   if (length(dot_cols) > 0L) {
-    stripped  <- sub("^\\.", "", dot_cols)
+    stripped <- sub("^\\.", "", dot_cols)
     clean_stripped <- janitor::make_clean_names(stripped)
-    present   <- intersect(clean_stripped, names(data))
+    present <- intersect(clean_stripped, names(data))
     if (length(present) > 0L) {
-      restore   <- paste0(".", present)
+      restore <- paste0(".", present)
       rename_map <- stats::setNames(present, restore)
       data <- dplyr::rename(data, dplyr::all_of(rename_map))
     }

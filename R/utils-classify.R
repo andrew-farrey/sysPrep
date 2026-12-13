@@ -56,12 +56,14 @@
 #'   with `dup_type`). `summarize_dup_by_facility()` and
 #'   `summarize_dup_overall()` return tibbles.
 #' @keywords internal
-resolve_classification_cols <- function(data_clean,
-                                        call = rlang::caller_env()) {
+resolve_classification_cols <- function(
+  data_clean,
+  call = rlang::caller_env()
+) {
   required_cols <- c(
     biosense = "C_BioSense_ID",
-    date     = "Date",
-    pid      = "C_Unique_Patient_ID"
+    date = "Date",
+    pid = "C_Unique_Patient_ID"
   )
 
   # Candidate spellings per required column, tried in order; the first that
@@ -70,8 +72,8 @@ resolve_classification_cols <- function(data_clean,
   # the single-word spelling needs its own candidate ----
   candidates <- list(
     biosense = c("C_BioSense_ID", "c_biosense_id"),
-    date     = "Date",
-    pid      = "C_Unique_Patient_ID"
+    date = "Date",
+    pid = "C_Unique_Patient_ID"
   )
   resolved_cols <- lapply(
     candidates,
@@ -107,15 +109,16 @@ resolve_classification_cols <- function(data_clean,
 
   list(
     biosense = rlang::as_string(resolved_cols$biosense),
-    date     = rlang::as_string(resolved_cols$date),
-    pid      = rlang::as_string(resolved_cols$pid)
+    date = rlang::as_string(resolved_cols$date),
+    pid = rlang::as_string(resolved_cols$pid)
   )
 }
 
 #' @rdname resolve_classification_cols
 resolve_patient_class_col <- function(data_clean, verbose) {
   pc_col <- resolve_col_optional(
-    data_clean, rlang::sym("C_Patient_Class")
+    data_clean,
+    rlang::sym("C_Patient_Class")
   )
   has_patient_class <- !is.null(pc_col)
   pc_col_str <- if (has_patient_class) {
@@ -140,35 +143,45 @@ resolve_patient_class_col <- function(data_clean, verbose) {
 }
 
 #' @rdname resolve_classification_cols
-summarize_visit_groups <- function(data_clean, fac_col_str, visit_col_str,
-                                   cols, patient_class, verbose) {
+summarize_visit_groups <- function(
+  data_clean,
+  fac_col_str,
+  visit_col_str,
+  cols,
+  patient_class,
+  verbose
+) {
   n_na_key <- sum(key_has_na_mask(data_clean, c(fac_col_str, visit_col_str)))
   inform_na_key_rows(
-    n_na_key, fac_col_str, visit_col_str,
+    n_na_key,
+    fac_col_str,
+    visit_col_str,
     function(...) inform_if(verbose, ...)
   )
 
   data_clean$.group_id <- na_safe_group_id(
-    data_clean, c(fac_col_str, visit_col_str)
+    data_clean,
+    c(fac_col_str, visit_col_str)
   )
 
-  biosense_col_str  <- cols$biosense
-  date_col_str      <- cols$date
-  pid_col_str       <- cols$pid
+  biosense_col_str <- cols$biosense
+  date_col_str <- cols$date
+  pid_col_str <- cols$pid
   has_patient_class <- patient_class$has_patient_class
-  pc_col_str        <- patient_class$pc_col_str
+  pc_col_str <- patient_class$pc_col_str
 
   data_clean |>
     dplyr::group_by(.group_id) |>
     dplyr::summarise(
-      "{fac_col_str}"   := dplyr::first(.data[[fac_col_str]]),
+      "{fac_col_str}" := dplyr::first(.data[[fac_col_str]]),
       "{visit_col_str}" := dplyr::first(.data[[visit_col_str]]),
-      n_rows         = dplyr::n(),
+      n_rows = dplyr::n(),
       n_biosense_ids = dplyr::n_distinct(
-        .data[[biosense_col_str]], na.rm = TRUE
+        .data[[biosense_col_str]],
+        na.rm = TRUE
       ),
-      n_dates        = dplyr::n_distinct(.data[[date_col_str]], na.rm = TRUE),
-      n_pid          = dplyr::n_distinct(.data[[pid_col_str]], na.rm = TRUE),
+      n_dates = dplyr::n_distinct(.data[[date_col_str]], na.rm = TRUE),
+      n_pid = dplyr::n_distinct(.data[[pid_col_str]], na.rm = TRUE),
       n_patient_classes = if (has_patient_class) {
         dplyr::n_distinct(.data[[pc_col_str]], na.rm = TRUE)
       } else {
@@ -183,8 +196,8 @@ summarize_visit_groups <- function(data_clean, fac_col_str, visit_col_str,
 classify_dup_type <- function(visit_groups, has_patient_class) {
   visit_groups |>
     dplyr::mutate(
-      .date_change  = n_dates > 1L,
-      .pid_change   = n_pid   > 1L,
+      .date_change = n_dates > 1L,
+      .pid_change = n_pid > 1L,
       .class_change = n_patient_classes > 1L & has_patient_class,
       dup_type = dplyr::case_when(
         # No duplication
@@ -220,7 +233,7 @@ summarize_dup_by_facility <- function(dup_rows, fac_col_str) {
       dup_type
     ) |>
     tidyr::pivot_wider(
-      names_from  = dup_type,
+      names_from = dup_type,
       values_from = n,
       values_fill = 0L
     ) |>
@@ -238,8 +251,8 @@ summarize_dup_overall <- function(dup_rows) {
     return(
       tibble::tibble(
         dup_type = character(0L),
-        n        = integer(0L),
-        percent  = character(0L)
+        n = integer(0L),
+        percent = character(0L)
       )
     )
   }

@@ -1,4 +1,3 @@
-
 # assign_facility_geography() ----
 #' Assign facility geography to all visits for incidence-at-location analysis
 #'
@@ -186,18 +185,19 @@
 #' @seealso [assign_treating_geography()] for selective reassignment of
 #'   out-of-state visits only.
 #' @export
-assign_facility_geography <- function(data,
-                                      region_col = Region,
-                                      hospital_region_col = HospitalRegion,
-                                      zip_col = ZipCode,
-                                      hospital_zip_col = HospitalZip,
-                                      new_region_col = "region_facility",
-                                      new_zip_col = "zip_code_facility",
-                                      overwrite = FALSE,
-                                      preserve_original_geographies = FALSE,
-                                      clean_names = TRUE,
-                                      verbose = TRUE) {
-
+assign_facility_geography <- function(
+  data,
+  region_col = Region,
+  hospital_region_col = HospitalRegion,
+  zip_col = ZipCode,
+  hospital_zip_col = HospitalZip,
+  new_region_col = "region_facility",
+  new_zip_col = "zip_code_facility",
+  overwrite = FALSE,
+  preserve_original_geographies = FALSE,
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_flag(overwrite)
   check_flag(preserve_original_geographies)
@@ -206,27 +206,29 @@ assign_facility_geography <- function(data,
 
   # Normalize names ----
   original_names <- names(data)
-  data           <- clean_names_safe(data)
-  name_map       <- input_name_map(original_names, names(data))
+  data <- clean_names_safe(data)
+  name_map <- input_name_map(original_names, names(data))
 
   # Resolve source columns gracefully ----
   sources <- resolve_geography_sources(
     data,
-    rlang::ensym(region_col), rlang::ensym(hospital_region_col),
-    rlang::ensym(zip_col), rlang::ensym(hospital_zip_col)
+    rlang::ensym(region_col),
+    rlang::ensym(hospital_region_col),
+    rlang::ensym(zip_col),
+    rlang::ensym(hospital_zip_col)
   )
 
   # Which geography types to process is driven directly by new_region_col/
   # new_zip_col: NULL skips that type entirely ----
   flags <- validate_geography_cols(
     verbose,
-    do_region           = !is.null(new_region_col),
-    do_zip              = !is.null(new_zip_col),
-    region_col_str      = sources$region,
+    do_region = !is.null(new_region_col),
+    do_zip = !is.null(new_zip_col),
+    region_col_str = sources$region,
     hosp_region_col_str = sources$hosp_region,
-    zip_col_str         = sources$zip,
-    hosp_zip_col_str    = sources$hosp_zip,
-    check_zip_col       = FALSE
+    zip_col_str = sources$zip,
+    hosp_zip_col_str = sources$hosp_zip,
+    check_zip_col = FALSE
   )
 
   if (!flags$do_region && !flags$do_zip) {
@@ -237,14 +239,22 @@ assign_facility_geography <- function(data,
   }
 
   outputs <- resolve_geography_outputs(
-    data, flags, new_region_col, new_zip_col, overwrite,
+    data,
+    flags,
+    new_region_col,
+    new_zip_col,
+    overwrite,
     ".facility_geography"
   )
 
   # Reassign all rows with facility geography (mask = all rows, since this
   # function is universal) ----
   data <- reassign_geography(
-    data, flags, sources, outputs, preserve_original_geographies,
+    data,
+    flags,
+    sources,
+    outputs,
+    preserve_original_geographies,
     mask = rep(TRUE, nrow(data))
   )
 

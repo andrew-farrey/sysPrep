@@ -1,4 +1,3 @@
-
 # filter_care_setting() ----
 #' Filter ESSENCE data to valid emergency and inpatient care settings
 #'
@@ -228,20 +227,20 @@
 #' @seealso [review_facility_ed_visits()] for flagging facility-level visit
 #'   count outliers after filtering.
 #' @export
-filter_care_setting <- function(data,
-                                facility_col = HospitalName,
-                                facility_type_col = FacilityType,
-                                facility_id_col = Hospital,
-                                keep_types = c("Emergency Care",
-                                               "Inpatient Practice Setting"),
-                                fix_facility_id_vector = NULL,
-                                fix_facility_type_vector = NULL,
-                                fix_facility_type_regex = NULL,
-                                fix_to = "Emergency Care",
-                                dry_run = FALSE,
-                                clean_names = TRUE,
-                                verbose = TRUE) {
-
+filter_care_setting <- function(
+  data,
+  facility_col = HospitalName,
+  facility_type_col = FacilityType,
+  facility_id_col = Hospital,
+  keep_types = c("Emergency Care", "Inpatient Practice Setting"),
+  fix_facility_id_vector = NULL,
+  fix_facility_type_vector = NULL,
+  fix_facility_type_regex = NULL,
+  fix_to = "Emergency Care",
+  dry_run = FALSE,
+  clean_names = TRUE,
+  verbose = TRUE
+) {
   check_data_frame(data)
   check_character(keep_types)
   check_character(fix_facility_type_vector, allow_null = TRUE)
@@ -254,17 +253,19 @@ filter_care_setting <- function(data,
   # Normalize names upfront, remembering the originals for clean_names =
   # FALSE ----
   original_names <- names(data)
-  data           <- clean_names_safe(data)
-  name_map       <- input_name_map(original_names, names(data))
+  data <- clean_names_safe(data)
+  name_map <- input_name_map(original_names, names(data))
 
-  fac_col_str  <- resolve_col_str(data, rlang::ensym(facility_col))
+  fac_col_str <- resolve_col_str(data, rlang::ensym(facility_col))
   type_col_str <- resolve_col_str(data, rlang::ensym(facility_type_col))
 
   # Resolve facility_id_col optionally; not required unless
   # fix_facility_id_vector is actually supplied ----
-  id_col_sym      <- resolve_col_optional(data, rlang::ensym(facility_id_col))
-  id_col_str      <- resolve_facility_id_str(
-    id_col_sym, fix_facility_id_vector, verbose
+  id_col_sym <- resolve_col_optional(data, rlang::ensym(facility_id_col))
+  id_col_str <- resolve_facility_id_str(
+    id_col_sym,
+    fix_facility_id_vector,
+    verbose
   )
   use_facility_id <- !is.na(id_col_str)
 
@@ -277,22 +278,39 @@ filter_care_setting <- function(data,
   # Apply the three correction routes in order: ID, exact name, then regex
   # (which skips facilities an earlier route already corrected) ----
   by_id <- correct_by_facility_id(
-    data, fac_col_str, type_col_str, id_col_str, fix_facility_id_vector, fix_to
+    data,
+    fac_col_str,
+    type_col_str,
+    id_col_str,
+    fix_facility_id_vector,
+    fix_to
   )
   data <- correct_by_facility_name(
-    by_id$data, fac_col_str, type_col_str, fix_facility_type_vector, fix_to,
+    by_id$data,
+    fac_col_str,
+    type_col_str,
+    fix_facility_type_vector,
+    fix_to,
     dry_run
   )
   data <- correct_by_facility_regex(
-    data, fac_col_str, type_col_str, fix_facility_type_regex,
-    already_corrected = c(by_id$names, fix_facility_type_vector), fix_to
+    data,
+    fac_col_str,
+    type_col_str,
+    fix_facility_type_regex,
+    already_corrected = c(by_id$names, fix_facility_type_vector),
+    fix_to
   )
 
   # dry_run: return preview tibble without filtering ----
   if (dry_run) {
     return(
       preview_type_corrections(
-        data, fac_col_str, type_col_str, id_col_str, use_facility_id,
+        data,
+        fac_col_str,
+        type_col_str,
+        id_col_str,
+        use_facility_id,
         keep_types
       )
     )
@@ -303,7 +321,11 @@ filter_care_setting <- function(data,
 
   # Filter to keep_types, reporting what was dropped ----
   inform_dropped_types(
-    data, type_col_str, keep_types, verbose, type_col_label = type_col_label
+    data,
+    type_col_str,
+    keep_types,
+    verbose,
+    type_col_label = type_col_label
   )
 
   result <- dplyr::filter(
@@ -313,7 +335,11 @@ filter_care_setting <- function(data,
     dplyr::select(-.original_facility_type)
 
   warn_if_no_rows(
-    data, result, type_col_str, keep_types, type_col_label = type_col_label
+    data,
+    result,
+    type_col_str,
+    keep_types,
+    type_col_label = type_col_label
   )
 
   finish_names(result, clean_names, name_map)
