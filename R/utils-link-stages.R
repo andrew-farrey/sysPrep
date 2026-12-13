@@ -658,11 +658,16 @@ add_class_time <- function(ed_long) {
         .class_time
       )
     )
-  } else if (has_date && has_time) {
+  }
+
+  # Date + Time is tried per row for whatever is still untimed, so a blank or
+  # unparseable C_Visit_Date_Time on one record does not push that record's
+  # class to the end of the sequence while another record is timed ----
+  if (has_date && has_time) {
     ed_long <- dplyr::mutate(
       ed_long,
       .class_time = dplyr::if_else(
-        is.na(.class_time),
+        is.na(.class_time) & !is.na(date) & !is.na(time),
         safe_as_posixct(paste(date, time)),
         .class_time
       )
@@ -746,6 +751,26 @@ build_episode_ids <- function(ed_long, fac_col_str, visit_col_str,
   episode_id_vec[na_key_idx]   <- na_key_episode_id[na_key_idx]
   episode_id_vec[fallback_idx] <- fallback_episode_id[fallback_idx]
 
+  # Joining with "_" can give two different keys one id ("St_Mary" + "1_2"
+  # and "St" + "Mary_1_2"). The id format stays as documented, and only a
+  # colliding id gets a numeric suffix per distinct key, so two visits are
+  # never merged because of the separator ----
+  key <- paste(ed_long[[fac_col_str]], ed_long[[visit_col_str]], sep = "\x1f")
+  key[na_key_idx] <- na_key_episode_id[na_key_idx]
+  if (has_fallback) {
+    key[fallback_idx] <- paste(
+      "fb", ed_long[[fac_col_str]][fallback_idx],
+      ed_long[[fallback_col_str]][fallback_idx], sep = "\x1f"
+    )
+  }
+  n_keys <- tapply(key, episode_id_vec, \(x) length(unique(x)))
+  clash  <- n_keys[episode_id_vec] > 1L
+  if (any(clash)) {
+    episode_id_vec[clash] <- paste(
+      episode_id_vec[clash], match(key[clash], unique(key[clash])), sep = "_"
+    )
+  }
+
   episode_id_vec
 }
 
@@ -771,12 +796,33 @@ add_episode_metadata <- function(ed_long, episode_id_vec) {
 }
 
 #' @rdname check_inpatient_admission_data
-collapse_episodes <- function(result, merge_fields, merge_delimiter) {
+collapse_episodes <- function(result, merge_fields, merge_delimiter,
+                              call = rlang::caller_env()) {
   has_been_cols <- grep("^has_been_", names(result), value = TRUE)
 
   # Every column gets a rule: the caller's `merge_fields`, else the table of
   # ESSENCE fields, else its type (see resolve_merge_rules()) ----
   rules <- resolve_merge_rules(result, merge_fields)
+
+  # An override naming no merged column (a misspelling, a column that is not
+  # in the data, or a HasBeen_ flag, which is always the maximum) would
+  # otherwise be dropped without a trace and the default rule used ----
+  unmatched <- setdiff(names(merge_fields), rules$column)
+  if (length(unmatched) > 0L) {
+    rlang::abort(
+      c(
+        paste0(
+          "`merge_fields` names column(s) that are not merged: ",
+          paste0("`", unmatched, "`", collapse = ", "), "."
+        ),
+        "i" = paste0(
+          "Check the spelling and that the column is in `ed_data`. ",
+          "`HasBeen_` flags and columns starting with `.` have fixed rules."
+        )
+      ),
+      call = call
+    )
+  }
 
   # A text strategy chosen for a column that is not text needs it as text in
   # every row, so the single-row and merged episodes bind together ----

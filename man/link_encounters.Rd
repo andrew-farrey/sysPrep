@@ -68,7 +68,9 @@ equivalents) to a merge strategy: one of \code{"concat"}, \code{"union_delimited
 \code{"prefer_informative"}, \code{"earliest"}, \code{"max"}, \code{"prefer_admission"},
 \code{"prefer_severity"}, or \code{"follow_severity"}. Only used when
 \code{return_format = "collapsed"}. Each entry replaces the built-in rule for
-that column; every other column keeps its rule (see "Merge behavior").}
+that column; every other column keeps its rule (see "Merge behavior").
+A name that matches no merged column of \code{ed_data} (a misspelling, an
+absent column, or a \code{HasBeen_} flag) aborts rather than being ignored.}
 
 \item{merge_delimiter}{Character string. Delimiter used by the
 \code{"union_delimited"} and \code{"union_ccdd"} strategies. Defaults to \code{";"},
@@ -507,7 +509,8 @@ differentiates classes across separate records sharing the same
 direct-admit record in the continuity-break artifact, or in the
 two-pull approach).
 \item \strong{\code{Date} + \code{Time}} (both required). Combined into a timestamp
-when neither field above is present.
+for any row that neither field above could time, including a row whose
+\code{C_Visit_Date_Time} is blank or cannot be parsed.
 }
 If none of these fields are present (or none can be parsed) anywhere in
 the data, \code{link_encounters()} warns once and \code{.patient_class_sequence}

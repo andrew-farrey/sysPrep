@@ -1,3 +1,25 @@
+# sysPrep (development version)
+
+* **Bug fix:** `link_encounters()` accepts a zero-row `ed_data` data frame and
+  returns the inpatient visits as direct admits, instead of failing with
+  "replacement has 1 row, data has 0".
+* **Bug fix:** a blank or unparseable `C_Visit_Date_Time` on one record no
+  longer reverses `.patient_class_sequence`. `Date` + `Time` now times any row
+  that `C_Patient_Class_MDT_Updates` and `C_Visit_Date_Time` could not, row by
+  row, rather than only when `C_Visit_Date_Time` is absent from the data.
+* **Bug fix:** two visits whose facility and visit keys join to the same
+  `.episode_id` text (for example `St_Mary` + `1_2` and `St` + `Mary_1_2`) are
+  no longer merged into one episode. Only a colliding id gets a numeric suffix;
+  every other `.episode_id` is unchanged.
+* **Bug fix:** with `follow_severity`, an episode whose death is named only by
+  `C_Death` on one record now takes its companion fields (for example
+  `Discharge_Disposition`) from that record, so they no longer read "Home"
+  beside `DispositionCategory = "DECEASED"`. A record whose
+  `DispositionCategory` is already `DECEASED` still takes precedence.
+* **Behavior change:** a `merge_fields` name that matches no merged column (a
+  misspelling, a column absent from `ed_data`, or a `HasBeen_` flag) now aborts
+  instead of being silently ignored.
+
 # sysPrep 0.2.1
 
 This release changes how `link_encounters()` reconciles the two records of a

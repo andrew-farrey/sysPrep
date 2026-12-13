@@ -213,14 +213,29 @@ merge_linked_episodes <- function(multi_row, rules, merge_delimiter,
   # reports a known outcome) ----
   severity_row <- rep(NA_integer_, n_ep)
   if (!is.na(severity_col)) {
-    category <- multi_row[[severity_col]]
+    category <- as.character(multi_row[[severity_col]])
+    died_flag <- if ("c_death" %in% names(multi_row)) {
+      tolower(trimws(as.character(multi_row[["c_death"]]))) %in% c("yes", "1")
+    } else {
+      rep(FALSE, n)
+    }
     severity_row <- vapply(
       seq_len(n_ep),
       function(e) {
         rows <- groups[[e]]
+        category_e <- category[rows]
+        # When no record's category is DECEASED, a record whose C_Death is
+        # affirmative names the death and ranks as DECEASED, so the companion
+        # fields (Discharge_Disposition, times) come from the record that
+        # reports it, matching the DECEASED category the episode leaves
+        # with. A record whose category already says DECEASED takes
+        # precedence over a C_Death flag alone ----
+        if (!any(disposition_severity(category_e) == 2L)) {
+          category_e[died_flag[rows]] <- "DECEASED"
+        }
         hit  <- severity_row_index(
-          category[rows], patient_class[rows], category[primary_pos[e]],
-          from_inpatient[rows]
+          category_e, patient_class[rows],
+          category_e[match(primary_pos[e], rows)], from_inpatient[rows]
         )
         if (is.na(hit)) NA_integer_ else rows[hit]
       },

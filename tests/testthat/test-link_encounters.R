@@ -301,6 +301,139 @@ test_that("link_encounters() .patient_class_sequence falls back to Date+Time whe
   expect_true(all(result$.patient_class_sequence == "Direct Admit->ED"))
 })
 
+test_that("link_encounters() times a record with a blank C_Visit_Date_Time from Date and Time", {
+  pull <- function(hbe, hba, vdt, time) {
+    tibble::tibble(
+      Hospital = "H1",
+      Visit_ID = "V1",
+      HasBeenE = hbe,
+      HasBeenAdmitted = hba,
+      Date = "2023-01-01",
+      Time = time,
+      C_Visit_Date_Time = vdt
+    )
+  }
+  ed_row <- pull(1L, 0L, "", "08:00:00")
+  direct_row <- pull(0L, 1L, "2023-01-01 12:00:00", "12:00:00")
+  result <- suppressMessages(link_encounters(ed_row, direct_row))
+  expect_equal(result$.patient_class_sequence, "ED->Direct Admit")
+})
+
+test_that("link_encounters() accepts a zero-row ed_data and keeps the inpatient visits", {
+  cols <- function(hbe, hba) {
+    data.frame(
+      Hospital = "H1",
+      Visit_ID = "V1",
+      HasBeenE = hbe,
+      HasBeenAdmitted = hba,
+      Date = "2023-01-01",
+      Time = "08:00:00"
+    )
+  }
+  inpatient <- cols(0L, 1L)
+  for (format in c("collapsed", "long")) {
+    result <- suppressMessages(
+      link_encounters(cols(1L, 0L)[0L, ], inpatient, return_format = format)
+    )
+    expect_equal(nrow(result), 1L)
+    expect_equal(result$patient_class, "Direct Admit")
+  }
+})
+
+test_that("link_encounters() keeps distinct visits whose joined keys look alike", {
+  visit <- function(hospital, id) {
+    tibble::tibble(
+      Hospital = hospital,
+      Visit_ID = id,
+      HasBeenE = 1L,
+      HasBeenAdmitted = 0L,
+      Date = "2023-01-01",
+      Time = "08:00:00"
+    )
+  }
+  ed <- dplyr::bind_rows(visit("St_Mary", "1_2"), visit("St", "Mary_1_2"))
+  result <- suppressMessages(link_encounters(ed, ed[0L, ]))
+  expect_equal(nrow(result), 2L)
+  expect_equal(anyDuplicated(result$.episode_id), 0L)
+  # an unambiguous key keeps the documented id
+  plain <- suppressMessages(link_encounters(visit("H1", "V1"), ed[0L, ]))
+  expect_equal(plain$.episode_id, "H1_V1")
+})
+
+test_that("link_encounters() aborts on a merge_fields name that matches no merged column", {
+  ed <- tibble::tibble(
+    Hospital = "H1",
+    Visit_ID = "V1",
+    HasBeenE = 1L,
+    HasBeenAdmitted = 0L,
+    Discharge_Disposition = "Home",
+    Date = "2023-01-01",
+    Time = "08:00:00"
+  )
+  expect_error(
+    suppressMessages(link_encounters(
+      ed,
+      ed[0L, ],
+      merge_fields = c(Discharge_Dispositon = "prefer_primary")
+    )),
+    "discharge_dispositon"
+  )
+  expect_error(
+    suppressMessages(link_encounters(
+      ed,
+      ed[0L, ],
+      merge_fields = c(HasBeenE = "prefer_primary")
+    )),
+    "not merged"
+  )
+  expect_no_error(
+    suppressMessages(link_encounters(
+      ed,
+      ed[0L, ],
+      merge_fields = c(Discharge_Disposition = "prefer_primary")
+    ))
+  )
+})
+
+test_that("follow_severity takes companion text from the record that names a death in C_Death", {
+  pull <- function(hbe, hba, death, text) {
+    tibble::tibble(
+      Hospital = "H1",
+      Visit_ID = "V1",
+      HasBeenE = hbe,
+      HasBeenAdmitted = hba,
+      C_Death = death,
+      DispositionCategory = "DISCHARGED",
+      Discharge_Disposition = text,
+      Date = "2023-01-01",
+      Time = "08:00:00"
+    )
+  }
+  result <- suppressMessages(link_encounters(
+    pull(1L, 0L, "Yes", "Expired"),
+    pull(0L, 1L, "No", "Home"),
+    merge_fields = c(Discharge_Disposition = "follow_severity")
+  ))
+  expect_equal(result$disposition_category, "DECEASED")
+  expect_equal(result$c_death, "Yes")
+  expect_equal(result$discharge_disposition, "Expired")
+})
+
+test_that("an unlinked record is left unchanged even when C_Death is affirmative", {
+  ed <- tibble::tibble(
+    Hospital = "H1",
+    Visit_ID = "V1",
+    HasBeenE = 1L,
+    HasBeenAdmitted = 0L,
+    C_Death = "Yes",
+    DispositionCategory = "DISCHARGED",
+    Date = "2023-01-01",
+    Time = "08:00:00"
+  )
+  result <- suppressMessages(link_encounters(ed, ed[0L, ]))
+  expect_equal(result$disposition_category, "DISCHARGED")
+})
+
 test_that("link_encounters() warns and falls back to alphabetical order when no timestamp field is usable", {
   data <- tibble::tibble(
     HospitalName    = "Central Medical Center",

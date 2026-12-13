@@ -81,7 +81,12 @@ build_episode_ids(
 
 add_episode_metadata(ed_long, episode_id_vec)
 
-collapse_episodes(result, merge_fields, merge_delimiter)
+collapse_episodes(
+  result,
+  merge_fields,
+  merge_delimiter,
+  call = rlang::caller_env()
+)
 }
 \arguments{
 \item{inpatient_admission_data}{A data frame of inpatient admissions. For

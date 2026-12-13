@@ -395,7 +395,8 @@
 #'     direct-admit record in the continuity-break artifact, or in the
 #'     two-pull approach).
 #'   \item **`Date` + `Time`** (both required). Combined into a timestamp
-#'     when neither field above is present.
+#'     for any row that neither field above could time, including a row whose
+#'     `C_Visit_Date_Time` is blank or cannot be parsed.
 #' }
 #' If none of these fields are present (or none can be parsed) anywhere in
 #' the data, `link_encounters()` warns once and `.patient_class_sequence`
@@ -511,6 +512,8 @@
 #'   `"prefer_severity"`, or `"follow_severity"`. Only used when
 #'   `return_format = "collapsed"`. Each entry replaces the built-in rule for
 #'   that column; every other column keeps its rule (see "Merge behavior").
+#'   A name that matches no merged column of `ed_data` (a misspelling, an
+#'   absent column, or a `HasBeen_` flag) aborts rather than being ignored.
 #' @param merge_delimiter Character string. Delimiter used by the
 #'   `"union_delimited"` and `"union_ccdd"` strategies. Defaults to `";"`,
 #'   matching ESSENCE's convention for `CCDDCategory_flat` and the
@@ -644,7 +647,7 @@ link_encounters <- function(ed_data,
   # Tag every source record, so rows expanded from one record (one per
   # patient class) are never taken for different visits ----
   ed_data$.link_src_row <- seq_len(nrow(ed_data))
-  ed_data$.link_pull    <- "ed"
+  ed_data$.link_pull    <- rep("ed", nrow(ed_data))
 
   # One row per patient class: from C_Patient_Class_List when present,
   # otherwise from the HasBeen_ flags ----
