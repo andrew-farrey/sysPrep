@@ -42,15 +42,16 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Andrew Farrey \email{afarrey11@outlook.com} (\href{https://orcid.org/0000-0003-4279-0998}{ORCID})
+\strong{Maintainer}: Andrew Farrey \email{afarrey11@outlook.com} (\href{https://orcid.org/0000-0003-4279-0998}{ORCID}) [copyright holder]
 
 Authors:
 \itemize{
-  \item Andrew Farrey \email{afarrey11@outlook.com} (\href{https://orcid.org/0000-0003-4279-0998}{ORCID})
+  \item Andrew Farrey \email{afarrey11@outlook.com} (\href{https://orcid.org/0000-0003-4279-0998}{ORCID}) [copyright holder]
 }
 
 Other contributors:
 \itemize{
+  \item University of Kentucky (Copyright in work after version 0.1.0; see inst/COPYRIGHTS) [copyright holder]
   \item Centers for Disease Control and Prevention (Supported development since September 2026 in part; Cooperative Agreement 5 NU17CE010182-03-00) [funder]
 }
 
