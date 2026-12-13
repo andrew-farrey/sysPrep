@@ -49,14 +49,17 @@ Useful links:
 ## Author
 
 **Maintainer**: Andrew Farrey <afarrey11@outlook.com>
-([ORCID](https://orcid.org/0000-0003-4279-0998))
+([ORCID](https://orcid.org/0000-0003-4279-0998)) \[copyright holder\]
 
 Authors:
 
 - Andrew Farrey <afarrey11@outlook.com>
-  ([ORCID](https://orcid.org/0000-0003-4279-0998))
+  ([ORCID](https://orcid.org/0000-0003-4279-0998)) \[copyright holder\]
 
 Other contributors:
+
+- University of Kentucky (Copyright in work after version 0.1.0; see
+  inst/COPYRIGHTS) \[copyright holder\]
 
 - Centers for Disease Control and Prevention (Supported development
   since September 2026 in part; Cooperative Agreement 5
