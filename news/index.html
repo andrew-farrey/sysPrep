@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysPrep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.1</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -33,17 +33,20 @@
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="sysprep-development-version">sysPrep (development version)<a class="anchor" aria-label="anchor" href="#sysprep-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.2.2" id="sysprep-022">sysPrep 0.2.2<a class="anchor" aria-label="anchor" href="#sysprep-022"></a></h2>
+<p>This patch release fixes five edge cases in <code><a href="../reference/link_encounters.html">link_encounters()</a></code> found in an independent review, and formats the package with air. One change alters behavior: read the <code>merge_fields</code> entry below before upgrading a pipeline. Version 0.2.1 was released on GitHub and submitted to CRAN; sysPrep is not yet on CRAN.</p>
 <ul><li>
 <strong>Bug fix:</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> accepts a zero-row <code>ed_data</code> data frame and returns the inpatient visits as direct admits, instead of failing with “replacement has 1 row, data has 0”.</li>
 <li>
-<strong>Bug fix:</strong> a blank or unparseable <code>C_Visit_Date_Time</code> on one record no longer reverses <code>.patient_class_sequence</code>. <code>Date</code> + <code>Time</code> now times any row that <code>C_Patient_Class_MDT_Updates</code> and <code>C_Visit_Date_Time</code> could not, row by row, rather than only when <code>C_Visit_Date_Time</code> is absent from the data.</li>
+<strong>Bug fix:</strong> a blank <code>C_Visit_Date_Time</code> (or one that cannot be parsed) on one record no longer reverses <code>.patient_class_sequence</code>. <code>Date</code> + <code>Time</code> now times any row that <code>C_Patient_Class_MDT_Updates</code> and <code>C_Visit_Date_Time</code> could not, row by row, rather than only when <code>C_Visit_Date_Time</code> is absent from the data.</li>
 <li>
 <strong>Bug fix:</strong> two visits whose facility and visit keys join to the same <code>.episode_id</code> text (for example <code>St_Mary</code> + <code>1_2</code> and <code>St</code> + <code>Mary_1_2</code>) are no longer merged into one episode. Only a colliding id gets a numeric suffix; every other <code>.episode_id</code> is unchanged.</li>
 <li>
 <strong>Bug fix:</strong> with <code>follow_severity</code>, an episode whose death is named only by <code>C_Death</code> on one record now takes its companion fields (for example <code>Discharge_Disposition</code>) from that record, so they no longer read “Home” beside <code>DispositionCategory = "DECEASED"</code>. A record whose <code>DispositionCategory</code> is already <code>DECEASED</code> still takes precedence.</li>
 <li>
 <strong>Behavior change:</strong> a <code>merge_fields</code> name that matches no merged column (a misspelling, a column absent from <code>ed_data</code>, or a <code>HasBeen_</code> flag) now aborts instead of being silently ignored.</li>
+<li>
+<strong>Internal:</strong> the package source, tests, and <code>data-raw/</code> scripts are formatted with <a href="https://posit-dev.github.io/air/" class="external-link">air</a>, and <code>.lintr</code> turns off <code>indentation_linter</code>, which disagrees with air on continuation indents. The reformat changes layout only: each file parses to the same code and carries the same comments as before, except that a one-line <code>if (...) return(...)</code> now has braces.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.1" id="sysprep-021">sysPrep 0.2.1<a class="anchor" aria-label="anchor" href="#sysprep-021"></a></h2>
