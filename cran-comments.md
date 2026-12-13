@@ -1,3 +1,19 @@
+## Version 0.2.2 (GitHub release only)
+
+Version 0.2.2 is a patch release on GitHub (see `NEWS.md`). It is not submitted
+to CRAN, and it does not replace the 0.2.1 submission below. Checks on the
+0.2.2 sources, local Windows 11, R 4.6.1 (ucrt), x86_64-w64-mingw32:
+
+* `R CMD check --as-cran` (`devtools::check(cran = TRUE)`): 0 errors,
+  0 warnings, 0 notes. The new-submission NOTE listed below did not appear in
+  this local run, which does not reach CRAN's incoming feasibility check.
+* 429 test blocks (1,299 expectations), 0 failures; 100% line coverage
+  (`covr::package_coverage()`).
+* `spelling::spell_check_package()`: no errors. `urlchecker::url_check()`: all
+  28 URLs correct.
+* `air format --check .`, `jarl check .`, and `lintr::lint_package()` report
+  nothing.
+
 ## Submission
 
 This is a new submission of sysPrep 0.2.1 (the package is not yet on CRAN).

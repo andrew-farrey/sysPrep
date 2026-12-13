@@ -1,9 +1,15 @@
-# sysPrep (development version)
+# sysPrep 0.2.2
+
+This patch release fixes five edge cases in `link_encounters()` found in an
+independent review, and formats the package with air. One change alters
+behavior: read the `merge_fields` entry below before upgrading a pipeline.
+Version 0.2.1 was released on GitHub and submitted to CRAN; sysPrep is not yet
+on CRAN.
 
 * **Bug fix:** `link_encounters()` accepts a zero-row `ed_data` data frame and
   returns the inpatient visits as direct admits, instead of failing with
   "replacement has 1 row, data has 0".
-* **Bug fix:** a blank or unparseable `C_Visit_Date_Time` on one record no
+* **Bug fix:** a blank `C_Visit_Date_Time` (or one that cannot be parsed) on one record no
   longer reverses `.patient_class_sequence`. `Date` + `Time` now times any row
   that `C_Patient_Class_MDT_Updates` and `C_Visit_Date_Time` could not, row by
   row, rather than only when `C_Visit_Date_Time` is absent from the data.
@@ -19,6 +25,12 @@
 * **Behavior change:** a `merge_fields` name that matches no merged column (a
   misspelling, a column absent from `ed_data`, or a `HasBeen_` flag) now aborts
   instead of being silently ignored.
+* **Internal:** the package source, tests, and `data-raw/` scripts are
+  formatted with [air](https://posit-dev.github.io/air/), and `.lintr` turns
+  off `indentation_linter`, which disagrees with air on continuation indents.
+  The reformat changes layout only: each file parses to the same code and
+  carries the same comments as before, except that a one-line
+  `if (...) return(...)` now has braces.
 
 # sysPrep 0.2.1
 

@@ -436,6 +436,29 @@ test_that("an unlinked record is left unchanged even when C_Death is affirmative
   expect_equal(result$disposition_category, "DISCHARGED")
 })
 
+test_that("follow_severity still works when the data has no C_Death column", {
+  pull <- function(hbe, hba, category, text) {
+    tibble::tibble(
+      Hospital = "H1",
+      Visit_ID = "V1",
+      HasBeenE = hbe,
+      HasBeenAdmitted = hba,
+      DispositionCategory = category,
+      Discharge_Disposition = text,
+      Date = "2023-01-01",
+      Time = "08:00:00"
+    )
+  }
+  result <- suppressMessages(link_encounters(
+    pull(1L, 0L, "DISCHARGED", "Home"),
+    pull(0L, 1L, "DECEASED", "Expired"),
+    merge_fields = c(Discharge_Disposition = "follow_severity")
+  ))
+  expect_false("c_death" %in% names(result))
+  expect_equal(result$disposition_category, "DECEASED")
+  expect_equal(result$discharge_disposition, "Expired")
+})
+
 test_that("link_encounters() warns and falls back to alphabetical order when no timestamp field is usable", {
   data <- tibble::tibble(
     HospitalName = "Central Medical Center",
