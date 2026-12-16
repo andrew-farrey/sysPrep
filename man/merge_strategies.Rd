@@ -179,13 +179,13 @@ wins: it reflects the whole encounter of care, so an ED \code{ADMIT} or
 the result does not depend on whether the ED record also carries
 \code{HasBeenAdmitted}. Then another admission-class
 row's value is kept, then the primary row's. Deaths do not depend on
-the strategy chosen for either field: \code{episode_died_flag()} flags a
-linked episode when any of its rows has \code{C_Death} affirmative or a
+the strategy chosen for either field: \code{episode_died_flag()} flags an
+episode when any of its rows has \code{C_Death} affirmative or a
 \code{DECEASED} \code{DispositionCategory}, and \code{mark_episode_deaths()} then
 sets \code{C_Death} to affirmative (in the coding read from the whole
 \code{C_Death} column) and \code{DispositionCategory} to \code{DECEASED} for the
-episode, so the two fields never disagree; unlinked records are never
-changed.}
+episode, so the two fields never disagree. This holds for every
+episode, including a record with no linked counterpart.}
 \item{\code{follow_severity}}{The value from the same record whose
 \code{prefer_severity} field won (the first such field in \code{merge_fields}),
 so a companion field such as \code{Discharge_Disposition} comes from the

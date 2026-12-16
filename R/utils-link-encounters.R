@@ -253,13 +253,13 @@ episode_primary_row <- function(episode, patient_class) {
 #'     the result does not depend on whether the ED record also carries
 #'     `HasBeenAdmitted`. Then another admission-class
 #'     row's value is kept, then the primary row's. Deaths do not depend on
-#'     the strategy chosen for either field: `episode_died_flag()` flags a
-#'     linked episode when any of its rows has `C_Death` affirmative or a
+#'     the strategy chosen for either field: `episode_died_flag()` flags an
+#'     episode when any of its rows has `C_Death` affirmative or a
 #'     `DECEASED` `DispositionCategory`, and `mark_episode_deaths()` then
 #'     sets `C_Death` to affirmative (in the coding read from the whole
 #'     `C_Death` column) and `DispositionCategory` to `DECEASED` for the
-#'     episode, so the two fields never disagree; unlinked records are never
-#'     changed.}
+#'     episode, so the two fields never disagree. This holds for every
+#'     episode, including a record with no linked counterpart.}
 #'   \item{`follow_severity`}{The value from the same record whose
 #'     `prefer_severity` field won (the first such field in `merge_fields`),
 #'     so a companion field such as `Discharge_Disposition` comes from the
@@ -707,8 +707,8 @@ mark_episode_deaths <- function(
   }
 
   # The coding is read from the whole column (`reference`), not just the
-  # linked episodes: a text column holding only "0"/"1" stays 0/1 coded even
-  # when every linked row says "0" ----
+  # flagged episodes: a text column holding only "0"/"1" stays 0/1 coded even
+  # though the flagged rows themselves may say "0" ----
   coding <- reference[["c_death"]]
   seen <- tolower(as.character(coding[!is.na(coding)]))
   yes <- if (is.integer(coding)) {

@@ -114,7 +114,8 @@ so information present on only one source row isn't discarded.
 \code{link_encounters()} is the most complex function in the package and should
 be considered experimental, even though it is in active use for Kentucky
 surveillance and has real operational utility. Its linkage contract (which
-records are merged, and that unlinked records are never changed) is tested,
+records are merged, and that no field of an unlinked record changes except
+through the death rule) is tested,
 but the rules that reconcile two records of one encounter, above all which
 \code{DispositionCategory} is kept and when \code{C_Death} is set, are still being
 refined against real ESSENCE pulls, and a later version may change them.
@@ -299,13 +300,16 @@ result does not depend on whether the ED record also carries
 \code{HasBeenAdmitted}. Then another admission-class row's value is kept.
 
 Deaths are handled the same way whatever strategies are chosen. For every
-linked episode in which either record has \code{C_Death} affirmative or a
+episode in which any record has \code{C_Death} affirmative or a
 \code{DECEASED} \code{DispositionCategory}, the kept row has \code{C_Death} affirmative
 (\code{"Yes"} for ESSENCE's own \code{Yes}/\code{No}; \code{"1"} or \code{1} when the column is
 already 0/1, read from the whole column) \strong{and}
 \code{DispositionCategory = "DECEASED"}, so the two fields never disagree about
 a death. Each field is derived from the other, so this can change a \code{"No"}
-or a category that both records carried.
+or a category that both records carried. The rule also covers a record with
+no linked counterpart: a standalone ED visit with \code{C_Death} affirmative and
+a \code{DISCHARGED} category becomes \code{DECEASED}, just as it would if it also
+carried \code{HasBeenAdmitted}. No other field of an unlinked record changes.
 }
 
 \subsection{Choosing a different rule}{

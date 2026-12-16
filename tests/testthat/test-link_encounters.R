@@ -421,19 +421,50 @@ test_that("follow_severity takes companion text from the record that names a dea
   expect_equal(result$discharge_disposition, "Expired")
 })
 
-test_that("an unlinked record is left unchanged even when C_Death is affirmative", {
+test_that("the death rule covers unlinked records, whatever their HasBeenAdmitted flag", {
+  visit <- function(id, admitted, death, category) {
+    tibble::tibble(
+      Hospital = "H1",
+      Visit_ID = id,
+      HasBeenE = 1L,
+      HasBeenAdmitted = admitted,
+      C_Death = death,
+      DispositionCategory = category,
+      Date = "2023-01-01",
+      Time = "08:00:00"
+    )
+  }
+  ed <- dplyr::bind_rows(
+    visit("ed_only", 0L, "Yes", "DISCHARGED"),
+    visit("ed_admitted", 1L, "Yes", "DISCHARGED"),
+    visit("category_only", 0L, "No", "DECEASED"),
+    visit("no_death", 0L, "No", "DISCHARGED")
+  )
+  result <- suppressMessages(link_encounters(ed, ed[0L, ]))
+  result <- result[order(result$visit_id), ]
+  expect_equal(
+    result$disposition_category,
+    c("DECEASED", "DECEASED", "DECEASED", "DISCHARGED")
+  )
+  expect_equal(result$c_death, c("Yes", "Yes", "Yes", "No"))
+  expect_setequal(result$visit_id, ed$Visit_ID)
+})
+
+test_that("the death rule on unlinked records follows a 0/1 C_Death coding", {
   ed <- tibble::tibble(
     Hospital = "H1",
-    Visit_ID = "V1",
+    Visit_ID = c("a", "b"),
     HasBeenE = 1L,
     HasBeenAdmitted = 0L,
-    C_Death = "Yes",
-    DispositionCategory = "DISCHARGED",
+    C_Death = c("0", "0"),
+    DispositionCategory = c("DECEASED", "DISCHARGED"),
     Date = "2023-01-01",
     Time = "08:00:00"
   )
   result <- suppressMessages(link_encounters(ed, ed[0L, ]))
-  expect_equal(result$disposition_category, "DISCHARGED")
+  result <- result[order(result$visit_id), ]
+  expect_equal(result$c_death, c("1", "0"))
+  expect_equal(result$disposition_category, c("DECEASED", "DISCHARGED"))
 })
 
 test_that("follow_severity still works when the data has no C_Death column", {
@@ -1577,7 +1608,7 @@ test_that("a death sets DispositionCategory to DECEASED under any merge_fields",
   }
 })
 
-test_that("a record with no linked counterpart keeps its own C_Death and DispositionCategory", {
+test_that("a record with no linked counterpart gets the death rule but keeps its other values", {
   fixture <- make_readmit_merge_data()
   fixture$ed_data$C_Death <- "Yes"
   fixture$ed_data$DispositionCategory <- "DISCHARGED"
@@ -1589,7 +1620,10 @@ test_that("a record with no linked counterpart keeps its own C_Death and Disposi
   )
   ed_row <- result[result$visit_id == "V00000001", ]
   expect_equal(ed_row$c_death, "Yes")
-  expect_equal(ed_row$disposition_category, "DISCHARGED")
+  expect_equal(ed_row$disposition_category, "DECEASED")
+  ip_row <- result[result$visit_id == "V00000099", ]
+  expect_equal(ip_row$c_death, "No")
+  expect_equal(ip_row$disposition_category, "DISCHARGED")
 })
 
 test_that("mark_episode_deaths() sets the disposition of a flagged episode to DECEASED", {
@@ -1771,6 +1805,10 @@ test_that("a text 0/1 C_Death column stays 0/1 coded when a linked episode is ma
   expect_equal(sort(unique(result$c_death)), "1")
   expect_equal(
     result$disposition_category[result$visit_id == "V00000001"],
+    "DECEASED"
+  )
+  expect_equal(
+    result$disposition_category[result$visit_id == "V00000009"],
     "DECEASED"
   )
 })

@@ -3,7 +3,7 @@ linters: linters_with_defaults(
     indentation_linter = NULL
   )
 exclusions: list(
-    "R/link_encounters.R" = 359L,
+    "R/link_encounters.R" = 363L,
     "data-raw",
     "tests/testthat"
   )

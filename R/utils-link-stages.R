@@ -917,14 +917,23 @@ collapse_episodes <- function(
   # when no such field is present ----
   severity_col <- rules$column[rules$strategy == "prefer_severity"][1L]
 
+  # A death named by any record of the episode, in C_Death or in a
+  # DECEASED disposition, is flagged before the rows are reconciled, so it
+  # holds under any merge strategy. It applies to every episode, linked or
+  # not: whether a record happens to be a single row or to carry an admission
+  # class must not decide whether its death is counted ----
+  disposition_cols <- union(
+    "disposition_category",
+    severity_col[!is.na(severity_col)]
+  )
+  single_row$.episode_died <- episode_died_flag(single_row, disposition_cols)
+  single_row <- mark_episode_deaths(
+    single_row,
+    reference = result,
+    disposition_cols = disposition_cols
+  )
+
   if (nrow(multi_row) > 0L) {
-    # A death named by any record of the episode, in C_Death or in a
-    # DECEASED disposition, is flagged before the rows are reconciled, so it
-    # holds under any merge strategy ----
-    disposition_cols <- union(
-      "disposition_category",
-      severity_col[!is.na(severity_col)]
-    )
     multi_row$.episode_died <- episode_died_flag(multi_row, disposition_cols)
     multi_row <- merge_linked_episodes(
       multi_row,
