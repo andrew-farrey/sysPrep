@@ -401,16 +401,20 @@ chosen for either field: whenever either record has <code>C_Death</code>
 affirmative or a <code>DECEASED</code> category, the kept row has
 <code>C_Death</code> affirmative and
 <code>DispositionCategory = "DECEASED"</code>, so the two fields agree
-about a death. An ED record closed as <code>DISCHARGED</code> therefore
-cannot hide a death or a transfer that the linked inpatient record
-reports. <code>TRANSFERRED</code>, <code>DISCHARGED</code> and
-<code>ADMIT</code> rank equally and the tie goes to the inpatient pull’s
-record, which reflects the whole encounter of care: an ED
-<code>ADMIT</code> or <code>TRANSFERRED</code> gives way to the
-inpatient record’s <code>DISCHARGED</code>. Only a death is protected
-from being overridden, because a recorded death is rarely revised away
-in later updates to a record, whereas <code>TRANSFERRED</code> is
-revised to <code>DISCHARGED</code> (and the reverse) far more often.</p>
+about a death. The same rule applies to a record with no linked
+counterpart, so a standalone ED visit with <code>C_Death</code>
+affirmative is counted as a death whether or not it carries
+<code>HasBeenAdmitted</code>. An ED record closed as
+<code>DISCHARGED</code> therefore cannot hide a death or a transfer that
+the linked inpatient record reports. <code>TRANSFERRED</code>,
+<code>DISCHARGED</code> and <code>ADMIT</code> rank equally and the tie
+goes to the inpatient pull’s record, which reflects the whole encounter
+of care: an ED <code>ADMIT</code> or <code>TRANSFERRED</code> gives way
+to the inpatient record’s <code>DISCHARGED</code>. Only a death is
+protected from being overridden, because a recorded death is rarely
+revised away in later updates to a record, whereas
+<code>TRANSFERRED</code> is revised to <code>DISCHARGED</code> (and the
+reverse) far more often.</p>
 <blockquote>
 <p><strong>Status.</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> is
 experimental. Linkage itself, and the disposition and death logic, have

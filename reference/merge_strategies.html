@@ -242,13 +242,13 @@ wins: it reflects the whole encounter of care, so an ED <code>ADMIT</code> or
 the result does not depend on whether the ED record also carries
 <code>HasBeenAdmitted</code>. Then another admission-class
 row's value is kept, then the primary row's. Deaths do not depend on
-the strategy chosen for either field: <code>episode_died_flag()</code> flags a
-linked episode when any of its rows has <code>C_Death</code> affirmative or a
+the strategy chosen for either field: <code>episode_died_flag()</code> flags an
+episode when any of its rows has <code>C_Death</code> affirmative or a
 <code>DECEASED</code> <code>DispositionCategory</code>, and <code>mark_episode_deaths()</code> then
 sets <code>C_Death</code> to affirmative (in the coding read from the whole
 <code>C_Death</code> column) and <code>DispositionCategory</code> to <code>DECEASED</code> for the
-episode, so the two fields never disagree; unlinked records are never
-changed.</p></dd>
+episode, so the two fields never disagree. This holds for every
+episode, including a record with no linked counterpart.</p></dd>
 
 <dt><code>follow_severity</code></dt>
 <dd><p>The value from the same record whose

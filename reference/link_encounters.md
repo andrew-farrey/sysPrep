@@ -141,14 +141,15 @@ visit per patient class, unmerged. Both include episode metadata columns
 `link_encounters()` is the most complex function in the package and
 should be considered experimental, even though it is in active use for
 Kentucky surveillance and has real operational utility. Its linkage
-contract (which records are merged, and that unlinked records are never
-changed) is tested, but the rules that reconcile two records of one
-encounter, above all which `DispositionCategory` is kept and when
-`C_Death` is set, are still being refined against real ESSENCE pulls,
-and a later version may change them. Review the linked output (for
-example the `.episode_*` columns and any `DECEASED` episodes) before
-relying on it for counts or anomaly detection, and read the
-Behavior-change entries in `NEWS.md` when upgrading.
+contract (which records are merged, and that no field of an unlinked
+record changes except through the death rule) is tested, but the rules
+that reconcile two records of one encounter, above all which
+`DispositionCategory` is kept and when `C_Death` is set, are still being
+refined against real ESSENCE pulls, and a later version may change them.
+Review the linked output (for example the `.episode_*` columns and any
+`DECEASED` episodes) before relying on it for counts or anomaly
+detection, and read the Behavior-change entries in `NEWS.md` when
+upgrading.
 
 **The rule applied to every column (see "Merge behavior") is the newest
 and most experimental part.** It is built from the NSSP ESSENCE data
@@ -351,13 +352,17 @@ also carries `HasBeenAdmitted`. Then another admission-class row's value
 is kept.
 
 Deaths are handled the same way whatever strategies are chosen. For
-every linked episode in which either record has `C_Death` affirmative or
-a `DECEASED` `DispositionCategory`, the kept row has `C_Death`
-affirmative (`"Yes"` for ESSENCE's own `Yes`/`No`; `"1"` or `1` when the
-column is already 0/1, read from the whole column) **and**
+every episode in which any record has `C_Death` affirmative or a
+`DECEASED` `DispositionCategory`, the kept row has `C_Death` affirmative
+(`"Yes"` for ESSENCE's own `Yes`/`No`; `"1"` or `1` when the column is
+already 0/1, read from the whole column) **and**
 `DispositionCategory = "DECEASED"`, so the two fields never disagree
 about a death. Each field is derived from the other, so this can change
-a `"No"` or a category that both records carried.
+a `"No"` or a category that both records carried. The rule also covers a
+record with no linked counterpart: a standalone ED visit with `C_Death`
+affirmative and a `DISCHARGED` category becomes `DECEASED`, just as it
+would if it also carried `HasBeenAdmitted`. No other field of an
+unlinked record changes.
 
 #### Choosing a different rule
 

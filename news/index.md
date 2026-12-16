@@ -2,12 +2,12 @@
 
 ## sysPrep 0.2.2
 
-This patch release fixes five edge cases in
+This patch release fixes six edge cases in
 [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
-found in an independent review, and formats the package with air. One
-change alters behavior: read the `merge_fields` entry below before
-upgrading a pipeline. Version 0.2.1 was released on GitHub and submitted
-to CRAN; sysPrep is not yet on CRAN.
+found in an independent review, and formats the package with air. Two
+changes alter behavior: read the `merge_fields` and death-rule entries
+below before upgrading a pipeline. Version 0.2.1 was released on GitHub
+and submitted to CRAN; sysPrep is not yet on CRAN.
 
 - **Bug fix:**
   [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
@@ -31,6 +31,17 @@ to CRAN; sysPrep is not yet on CRAN.
 - **Behavior change:** a `merge_fields` name that matches no merged
   column (a misspelling, a column absent from `ed_data`, or a `HasBeen_`
   flag) now aborts instead of being silently ignored.
+- **Behavior change:** the death rule now applies to every record, not
+  only to linked episodes. A record whose `C_Death` is affirmative, or
+  whose `DispositionCategory` is `DECEASED`, leaves
+  [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
+  with both fields marking the death, even when it has no linked
+  counterpart. Before, a standalone ED visit with `C_Death = "Yes"` kept
+  its `DISCHARGED` category, while the same visit carrying
+  `HasBeenAdmitted = 1` was reported as `DECEASED`, because only records
+  with more than one patient-class row were reconciled. Counts of
+  `DECEASED` ED-only visits can rise. No other field of an unlinked
+  record changes.
 - **Internal:** the package source, tests, and `data-raw/` scripts are
   formatted with [air](https://posit-dev.github.io/air/), and `.lintr`
   turns off `indentation_linter`, which disagrees with air on

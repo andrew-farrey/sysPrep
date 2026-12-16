@@ -209,12 +209,13 @@ The strategies are:
   the result does not depend on whether the ED record also carries
   `HasBeenAdmitted`. Then another admission-class row's value is kept,
   then the primary row's. Deaths do not depend on the strategy chosen
-  for either field: `episode_died_flag()` flags a linked episode when
-  any of its rows has `C_Death` affirmative or a `DECEASED`
+  for either field: `episode_died_flag()` flags an episode when any of
+  its rows has `C_Death` affirmative or a `DECEASED`
   `DispositionCategory`, and `mark_episode_deaths()` then sets `C_Death`
   to affirmative (in the coding read from the whole `C_Death` column)
   and `DispositionCategory` to `DECEASED` for the episode, so the two
-  fields never disagree; unlinked records are never changed.
+  fields never disagree. This holds for every episode, including a
+  record with no linked counterpart.
 
 - `follow_severity`:
 

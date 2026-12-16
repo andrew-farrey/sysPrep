@@ -291,14 +291,17 @@ Deaths do not depend on the strategy chosen for either field: whenever
 either record has `C_Death` affirmative or a `DECEASED` category, the
 kept row has `C_Death` affirmative and
 `DispositionCategory = "DECEASED"`, so the two fields agree about a
-death. An ED record closed as `DISCHARGED` therefore cannot hide a death
-or a transfer that the linked inpatient record reports. `TRANSFERRED`,
-`DISCHARGED` and `ADMIT` rank equally and the tie goes to the inpatient
-pull’s record, which reflects the whole encounter of care: an ED `ADMIT`
-or `TRANSFERRED` gives way to the inpatient record’s `DISCHARGED`. Only
-a death is protected from being overridden, because a recorded death is
-rarely revised away in later updates to a record, whereas `TRANSFERRED`
-is revised to `DISCHARGED` (and the reverse) far more often.
+death. The same rule applies to a record with no linked counterpart, so
+a standalone ED visit with `C_Death` affirmative is counted as a death
+whether or not it carries `HasBeenAdmitted`. An ED record closed as
+`DISCHARGED` therefore cannot hide a death or a transfer that the linked
+inpatient record reports. `TRANSFERRED`, `DISCHARGED` and `ADMIT` rank
+equally and the tie goes to the inpatient pull’s record, which reflects
+the whole encounter of care: an ED `ADMIT` or `TRANSFERRED` gives way to
+the inpatient record’s `DISCHARGED`. Only a death is protected from
+being overridden, because a recorded death is rarely revised away in
+later updates to a record, whereas `TRANSFERRED` is revised to
+`DISCHARGED` (and the reverse) far more often.
 
 > **Status.**
 > [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
