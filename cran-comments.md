@@ -13,6 +13,18 @@ to CRAN, and it does not replace the 0.2.1 submission below. Checks on the
   28 URLs correct.
 * `air format --check .`, `jarl check .`, and `lintr::lint_package()` report
   nothing.
+* win-builder, R 4.6.2 (release), Windows Server 2022: 0 errors, 0 warnings,
+  1 NOTE (new submission, with the NSSP/Syndromic spelling words explained
+  below). Examples, tests, and the vignette rebuild passed.
+* R-hub (`rhub.yaml`, run on the 0.2.2 sources): linux, windows, macos-arm64,
+  ubuntu-release, ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and
+  vnu all passed. The `macos` (R-devel, Intel) job failed in all three
+  attempts before sysPrep was installed: the runner setup step could not
+  install `qpdf` through Homebrew ("Failed to install qpdf ... brew failed
+  with exit code 1"). This is a runner problem, not a package failure, and
+  R-devel was checked on the other platforms above.
+* GitHub Actions on the 0.2.2 commit: R-CMD-check, test-coverage, lint, and
+  pkgdown (including articles) all passed.
 
 ## Submission
 
