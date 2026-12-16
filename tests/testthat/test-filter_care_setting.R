@@ -305,3 +305,14 @@ test_that("filter_care_setting() dry_run preview includes facility_id column", {
   result <- filter_care_setting(data, dry_run = TRUE)
   expect_true("facility_id" %in% names(result))
 })
+
+test_that("filter_care_setting() dry_run preview has no facility_id column without one in the data", {
+  data <- make_essence_data(n = 5L)
+  data$Hospital <- NULL
+  expect_message(
+    result <- filter_care_setting(data, dry_run = TRUE),
+    "not found in data"
+  )
+  expect_false("facility_id" %in% names(result))
+  expect_true(".would_keep" %in% names(result))
+})
