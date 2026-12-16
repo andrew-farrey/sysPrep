@@ -7,22 +7,19 @@ to CRAN, and it does not replace the 0.2.1 submission below. Checks on the
 * `R CMD check --as-cran` (`devtools::check(cran = TRUE)`): 0 errors,
   0 warnings, 0 notes. The new-submission NOTE listed below did not appear in
   this local run, which does not reach CRAN's incoming feasibility check.
-* 429 test blocks (1,299 expectations), 0 failures; 100% line coverage
+* 431 test blocks (1,309 expectations), 0 failures; 100% line coverage
   (`covr::package_coverage()`).
 * `spelling::spell_check_package()`: no errors. `urlchecker::url_check()`: all
   28 URLs correct.
 * `air format --check .`, `jarl check .`, and `lintr::lint_package()` report
   nothing.
-* win-builder, R 4.6.2 (release), Windows Server 2022: 0 errors, 0 warnings,
-  1 NOTE (new submission, with the NSSP/Syndromic spelling words explained
-  below). Examples, tests, and the vignette rebuild passed.
-* R-hub (`rhub.yaml`, run on the 0.2.2 sources): linux, windows, macos-arm64,
+* R-hub (`rhub.yaml`, 0.2.2 sources): linux, windows, macos-arm64,
   ubuntu-release, ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and
-  vnu all passed. The `macos` (R-devel, Intel) job failed in all three
-  attempts before sysPrep was installed: the runner setup step could not
-  install `qpdf` through Homebrew ("Failed to install qpdf ... brew failed
-  with exit code 1"). This is a runner problem, not a package failure, and
-  R-devel was checked on the other platforms above.
+  vnu all passed. The Intel `macos` (R-devel) job was left out of the final
+  run: it failed three times before sysPrep was installed, because the runner
+  setup could not install `qpdf` through Homebrew ("brew failed with exit
+  code 1"). That is a runner problem, not a package failure, and R-devel was
+  checked on the other platforms above.
 * GitHub Actions on the 0.2.2 commit: R-CMD-check, test-coverage, lint, and
   pkgdown (including articles) all passed.
 
