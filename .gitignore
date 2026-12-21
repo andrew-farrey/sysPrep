@@ -2,6 +2,23 @@
 .Rhistory
 .RData
 .Ruserdata
+
+# Local credentials and surveillance extracts
+.Renviron
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.parquet
+*.rds
+*.sqlite
+*.duckdb
+/data-raw/*.tsv
+/data-raw/*.csv.gz
+/data-raw/*.zip
 inst/doc
 /doc/
 /Meta/

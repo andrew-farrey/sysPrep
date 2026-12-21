@@ -1,5 +1,7 @@
 ^.*\.Rproj$
 ^\.Rproj\.user$
+^\.Renviron$
+^\.env($|\.)
 ^data-raw$
 ^\.github$
 ^_pkgdown\.yml$
