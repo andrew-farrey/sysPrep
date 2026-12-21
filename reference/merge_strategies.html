@@ -220,8 +220,8 @@ then rejoins.</p></dd>
 
 <dt><code>prefer_yes</code></dt>
 <dd><p>If any value is affirmative (case-insensitive
-<code>"Yes"</code>, or <code>1</code>/<code>"1"</code> for 0/1-coded flag columns), the merged value is
-that affirmative value; otherwise <code>primary_value</code>.</p></dd>
+<code>"Yes"</code>, <code>TRUE</code>, or <code>1</code>/<code>"1"</code> for 0/1-coded flag columns), keep that
+affirmative value; otherwise keep <code>primary_value</code>.</p></dd>
 
 <dt><code>prefer_admission</code></dt>
 <dd><p>The value from whichever row's
@@ -243,7 +243,7 @@ the result does not depend on whether the ED record also carries
 <code>HasBeenAdmitted</code>. Then another admission-class
 row's value is kept, then the primary row's. Deaths do not depend on
 the strategy chosen for either field: <code>episode_died_flag()</code> flags an
-episode when any of its rows has <code>C_Death</code> affirmative or a
+episode for a fatal discharge value, affirmative <code>C_Death</code> or a
 <code>DECEASED</code> <code>DispositionCategory</code>, and <code>mark_episode_deaths()</code> then
 sets <code>C_Death</code> to affirmative (in the coding read from the whole
 <code>C_Death</code> column) and <code>DispositionCategory</code> to <code>DECEASED</code> for the

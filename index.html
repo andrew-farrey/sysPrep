@@ -75,7 +75,7 @@
 <p><code>sysPrep</code>’s functions were developed through troubleshooting repeated false-positive overdose clusters back to duplicate ESSENCE visit records: a cause only visible in line-level data pulled via ESSENCE’s <code>dataDetails</code> API endpoint (Full Details). Its functions will not work on pre-aggregated ESSENCE data pulled using the <code>tableBuilder</code> or <code>timeSeries</code> API endpoints.</p>
 <p>These steps originated in a statewide overdose surveillance system, but the value they add isn’t specific to overdose: <code>sysPrep</code>‘s methods broadly improve the quality of downstream ESSENCE data, particularly wherever ensuring accurate, distinct patient counts is an implicit part of the surveillance task. Results will vary by site: some sites’ <code>Visit_ID</code> may not support reliable deduplication, and for overdose surveillance specifically, where a larger share of EMS-responded overdoses involve refused transport, those patients are never captured in ED data at all regardless of preprocessing.</p>
 <p>These methods are <strong>not required</strong> to perform case counting, cluster detection, or anomaly detection with ESSENCE data. Many surveillance questions tolerate the data quality issues <code>sysPrep</code> addresses without materially affecting conclusions. They are most valuable for <strong>small-count, high-impact case definitions</strong>, where external validity and minimizing false-positive clusters/anomalies matter most.</p>
-<p>Raw ESSENCE data pulls can present four categories of data quality issues that bias case counts or distort cluster/anomaly detection if left unaddressed:</p>
+<p>Raw ESSENCE data pulls can present five categories of data quality issues that bias case counts or distort cluster/anomaly detection if left unaddressed:</p>
 <table class="table">
 <colgroup>
 <col width="45%">
@@ -99,6 +99,11 @@
 <td>
 <code><a href="reference/filter_care_setting.html">filter_care_setting()</a></code>, <code><a href="reference/review_facility_ed_visits.html">review_facility_ed_visits()</a></code>
 </td>
+</tr>
+<tr>
+<td>
+<strong>Outdated discharge dispositions</strong> can obscure deaths when a working disposition conflicts with the death indicator</td>
+<td><code><a href="reference/reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code></td>
 </tr>
 <tr>
 <td>
@@ -136,7 +141,7 @@
 </td>
 <td>Patient Location (Full Details), Facility Location (Full Details)</td>
 <td>
-<code><a href="reference/dedupe.html">dedupe()</a></code>, <code><a href="reference/summarize_duplicates.html">summarize_duplicates()</a></code>, <code><a href="reference/classify_duplicates.html">classify_duplicates()</a></code>, <code><a href="reference/filter_care_setting.html">filter_care_setting()</a></code>, <code><a href="reference/review_facility_ed_visits.html">review_facility_ed_visits()</a></code>, <code><a href="reference/link_encounters.html">link_encounters()</a></code>, <code><a href="reference/assign_treating_geography.html">assign_treating_geography()</a></code>, <code><a href="reference/assign_facility_geography.html">assign_facility_geography()</a></code>
+<code><a href="reference/dedupe.html">dedupe()</a></code>, <code><a href="reference/summarize_duplicates.html">summarize_duplicates()</a></code>, <code><a href="reference/classify_duplicates.html">classify_duplicates()</a></code>, <code><a href="reference/filter_care_setting.html">filter_care_setting()</a></code>, <code><a href="reference/review_facility_ed_visits.html">review_facility_ed_visits()</a></code>, <code><a href="reference/reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code>, <code><a href="reference/link_encounters.html">link_encounters()</a></code>, <code><a href="reference/assign_treating_geography.html">assign_treating_geography()</a></code>, <code><a href="reference/assign_facility_geography.html">assign_facility_geography()</a></code>
 </td>
 </tr></tbody>
 </table>

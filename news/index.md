@@ -2,13 +2,21 @@
 
 ## sysPrep 0.2.2
 
-This patch release fixes six edge cases in
-[`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
-found in an independent review, and formats the package with air. Two
-changes alter behavior: read the `merge_fields` and death-rule entries
-below before upgrading a pipeline. Version 0.2.1 was released on GitHub
-and submitted to CRAN; sysPrep is not yet on CRAN.
+This release adds visit-level fatal disposition reconciliation and fixes
+edge cases in
+[`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md).
+Read the `merge_fields` and death-rule entries before upgrading a
+pipeline. Version 0.2.1 was released on GitHub and submitted to CRAN;
+sysPrep is not yet on CRAN.
 
+- **New function:**
+  [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md)
+  corrects working or missing disposition values when `C_Death` is
+  affirmative. A `DECEASED` category or a recognized fatal discharge
+  value also sets the flag. Both functions preserve recognized fatal
+  discharge values.
+- **Bug fix:** death flag handling now supports logical flags, factors
+  with missing affirmative levels and whitespace around 0/1 codes.
 - **Bug fix:**
   [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
   accepts a zero-row `ed_data` data frame and returns the inpatient
@@ -40,8 +48,10 @@ and submitted to CRAN; sysPrep is not yet on CRAN.
   its `DISCHARGED` category, while the same visit carrying
   `HasBeenAdmitted = 1` was reported as `DECEASED`, because only records
   with more than one patient-class row were reconciled. Counts of
-  `DECEASED` ED-only visits can rise. No other field of an unlinked
-  record changes.
+  `DECEASED` ED-only visits can rise. In collapsed output a fatal
+  episode retains a fatal discharge value (inpatient first), or
+  `DECEASED` if none was recorded. Long output retains original
+  dispositions and death flags.
 - **Internal:** the package source, tests, and `data-raw/` scripts are
   formatted with [air](https://posit-dev.github.io/air/), and `.lintr`
   turns off `indentation_linter`, which disagrees with air on

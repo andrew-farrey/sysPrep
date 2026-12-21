@@ -369,10 +369,10 @@ filtered afterward. Rows with <code>HasBeenE = 1</code> in the admission
 pull are automatically removed first (they are already present in the ED
 pull); the remainder are labeled
 <code>patient_class = "Direct Admit"</code> and combined with the ED
-pull’s own rows. Within a merged episode, only the <code>HasBeen_</code>
+pull’s own rows. Within a merged episode, the <code>HasBeen_</code>
 flags, <code>C_Death</code> and <code>DispositionCategory</code> are
-collapsed to one value, so the row reflects the whole encounter of care;
-every other field keeps what either record holds. Text and codes (chief
+collapsed to one value, so the row reflects the whole encounter of care.
+Except for fatal discharge dispositions, text and codes (chief
 complaint, discharge diagnosis, <code>Discharge_Disposition</code>,
 triage notes) keep both records’ values, joined with <code>"; "</code>
 and without repeating a value one record already holds. Scalars and
@@ -397,9 +397,9 @@ kept, whichever record carries it (<code>DECEASED</code>, then
 <code>TRANSFERRED</code>, <code>DISCHARGED</code> and <code>ADMIT</code>
 as equals, then <code>UNKNOWN</code> and <code>none</code>, ESSENCE’s
 value for no reported disposition). Deaths do not depend on the strategy
-chosen for either field: whenever either record has <code>C_Death</code>
-affirmative or a <code>DECEASED</code> category, the kept row has
-<code>C_Death</code> affirmative and
+chosen for either field: if either record has a fatal discharge code or
+label, an affirmative <code>C_Death</code> or a <code>DECEASED</code>
+category, the kept row has <code>C_Death</code> affirmative and
 <code>DispositionCategory = "DECEASED"</code>, so the two fields agree
 about a death. The same rule applies to a record with no linked
 counterpart, so a standalone ED visit with <code>C_Death</code>
@@ -415,6 +415,16 @@ protected from being overridden, because a recorded death is rarely
 revised away in later updates to a record, whereas
 <code>TRANSFERRED</code> is revised to <code>DISCHARGED</code> (and the
 reverse) far more often.</p>
+<p>For a fatal episode, the collapsed discharge disposition retains a
+recognized fatal value from either record, preferring the inpatient
+record if both have one. If neither does, the result is
+<code>DECEASED</code>. Use <code>return_format = "long"</code> to
+inspect the original discrepancies.</p>
+<p>For an ED-only analysis without linkage, use
+<code>reconcile_fatal_dispositions(visits)</code>. It corrects the two
+disposition fields when <code>C_Death</code> is affirmative and sets the
+flag when the category or discharge value indicates death. Keep the
+original data to audit changes.</p>
 <blockquote>
 <p><strong>Status.</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> is
 experimental. Linkage itself, and the disposition and death logic, have

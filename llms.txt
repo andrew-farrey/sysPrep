@@ -41,7 +41,7 @@ materially affecting conclusions. They are most valuable for
 **small-count, high-impact case definitions**, where external validity
 and minimizing false-positive clusters/anomalies matter most.
 
-Raw ESSENCE data pulls can present four categories of data quality
+Raw ESSENCE data pulls can present five categories of data quality
 issues that bias case counts or distort cluster/anomaly detection if
 left unaddressed:
 
@@ -49,6 +49,7 @@ left unaddressed:
 |----|----|
 | **Duplicate Records**: multiple rows per visit due to visit date changes to the initial record, patient ID corrections, and patient class transitions | [`dedupe()`](https://andrew-farrey.github.io/sysPrep/reference/dedupe.md), [`summarize_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/summarize_duplicates.md), [`classify_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/classify_duplicates.md) |
 | **Non-Emergency Providers**: facilities without EDs, and free-standing emergency departments (FSEDs) onboarded to ESSENCE with a non-emergency `FacilityType`, included in pulls | [`filter_care_setting()`](https://andrew-farrey.github.io/sysPrep/reference/filter_care_setting.md), [`review_facility_ed_visits()`](https://andrew-farrey.github.io/sysPrep/reference/review_facility_ed_visits.md) |
+| **Outdated discharge dispositions** can obscure deaths when a working disposition conflicts with the death indicator | [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md) |
 | **Mis-Submitted and Invisible Direct Admissions**: some inpatient admissions are mistakenly submitted as unrelated to a preceding ED visit (a data quality artifact), and genuine direct admissions are excluded entirely from HasBeenE = 1 queries | [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md) |
 | **Out-of-State and OTHER_REGION (unknown residence) Visits**: these visits’ `Region` doesn’t match any in-state value, so ordinary region-scoped rollups (maps, county summary tables) silently exclude them with no explicit filter required, understating burden at the location where care was actually delivered | [`assign_treating_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_treating_geography.md), [`assign_facility_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_facility_geography.md) |
 
@@ -64,7 +65,7 @@ exported functions apply to either:
 
 | ESSENCE `datasource` code | Full name | Used by |
 |----|----|----|
-| `va_er`, `va_hosp` | Patient Location (Full Details), Facility Location (Full Details) | [`dedupe()`](https://andrew-farrey.github.io/sysPrep/reference/dedupe.md), [`summarize_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/summarize_duplicates.md), [`classify_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/classify_duplicates.md), [`filter_care_setting()`](https://andrew-farrey.github.io/sysPrep/reference/filter_care_setting.md), [`review_facility_ed_visits()`](https://andrew-farrey.github.io/sysPrep/reference/review_facility_ed_visits.md), [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md), [`assign_treating_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_treating_geography.md), [`assign_facility_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_facility_geography.md) |
+| `va_er`, `va_hosp` | Patient Location (Full Details), Facility Location (Full Details) | [`dedupe()`](https://andrew-farrey.github.io/sysPrep/reference/dedupe.md), [`summarize_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/summarize_duplicates.md), [`classify_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/classify_duplicates.md), [`filter_care_setting()`](https://andrew-farrey.github.io/sysPrep/reference/filter_care_setting.md), [`review_facility_ed_visits()`](https://andrew-farrey.github.io/sysPrep/reference/review_facility_ed_visits.md), [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md), [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md), [`assign_treating_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_treating_geography.md), [`assign_facility_geography()`](https://andrew-farrey.github.io/sysPrep/reference/assign_facility_geography.md) |
 
 Column names and expected value formats (e.g., `{SITE}_{REGION}` region
 strings, `HasBeenE`/`HasBeenAdmitted` flags) reflect these two data
@@ -319,6 +320,8 @@ both problems at once.
 
 - [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
   : Link ED and inpatient admission records into unified care episodes
+- [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md)
+  : Reconcile fatal discharge dispositions for individual visits
 
 ## Geographic Attribution
 

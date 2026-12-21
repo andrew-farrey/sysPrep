@@ -262,24 +262,24 @@ returning long-format duplicates that must be filtered afterward. Rows
 with `HasBeenE = 1` in the admission pull are automatically removed
 first (they are already present in the ED pull); the remainder are
 labeled `patient_class = "Direct Admit"` and combined with the ED pull’s
-own rows. Within a merged episode, only the `HasBeen_` flags, `C_Death`
-and `DispositionCategory` are collapsed to one value, so the row
-reflects the whole encounter of care; every other field keeps what
-either record holds. Text and codes (chief complaint, discharge
-diagnosis, `Discharge_Disposition`, triage notes) keep both records’
-values, joined with `"; "` and without repeating a value one record
-already holds. Scalars and times (age, vitals, record timestamps,
-`Admit_Date_Time`, identifiers such as `C_BioSense_ID`, patient class)
-take the ED record’s value, or the first informative value from the
-admission record when the ED value is missing, blank, or a placeholder
-such as `"Unknown"`. A value and what describes it always come from one
-record (a weight and its units, an age and its age group, a zip code and
-its region), and the discharge and death times come from the record that
-reported the outcome. Derived fields are kept consistent with the merged
-text: code lists are united, the `*Available`/`*Informative` indicators
-are 1 when either record says so, and the `CCOrig_Length`,
-`CCParsed_Length` and `DD_Length` columns are recomputed. The rule for
-each ESSENCE field follows the NSSP data dictionary and is listed in
+own rows. Within a merged episode, the `HasBeen_` flags, `C_Death` and
+`DispositionCategory` are collapsed to one value, so the row reflects
+the whole encounter of care. Except for fatal discharge dispositions,
+text and codes (chief complaint, discharge diagnosis,
+`Discharge_Disposition`, triage notes) keep both records’ values, joined
+with `"; "` and without repeating a value one record already holds.
+Scalars and times (age, vitals, record timestamps, `Admit_Date_Time`,
+identifiers such as `C_BioSense_ID`, patient class) take the ED record’s
+value, or the first informative value from the admission record when the
+ED value is missing, blank, or a placeholder such as `"Unknown"`. A
+value and what describes it always come from one record (a weight and
+its units, an age and its age group, a zip code and its region), and the
+discharge and death times come from the record that reported the
+outcome. Derived fields are kept consistent with the merged text: code
+lists are united, the `*Available`/`*Informative` indicators are 1 when
+either record says so, and the `CCOrig_Length`, `CCParsed_Length` and
+`DD_Length` columns are recomputed. The rule for each ESSENCE field
+follows the NSSP data dictionary and is listed in
 [`?link_encounters`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md);
 `merge_fields` overrides it for the columns it names.
 
@@ -287,9 +287,9 @@ For `DispositionCategory` the strategy is `"prefer_severity"`: the most
 severe value in the episode is kept, whichever record carries it
 (`DECEASED`, then `TRANSFERRED`, `DISCHARGED` and `ADMIT` as equals,
 then `UNKNOWN` and `none`, ESSENCE’s value for no reported disposition).
-Deaths do not depend on the strategy chosen for either field: whenever
-either record has `C_Death` affirmative or a `DECEASED` category, the
-kept row has `C_Death` affirmative and
+Deaths do not depend on the strategy chosen for either field: if either
+record has a fatal discharge code or label, an affirmative `C_Death` or
+a `DECEASED` category, the kept row has `C_Death` affirmative and
 `DispositionCategory = "DECEASED"`, so the two fields agree about a
 death. The same rule applies to a record with no linked counterpart, so
 a standalone ED visit with `C_Death` affirmative is counted as a death
@@ -302,6 +302,17 @@ the inpatient record’s `DISCHARGED`. Only a death is protected from
 being overridden, because a recorded death is rarely revised away in
 later updates to a record, whereas `TRANSFERRED` is revised to
 `DISCHARGED` (and the reverse) far more often.
+
+For a fatal episode, the collapsed discharge disposition retains a
+recognized fatal value from either record, preferring the inpatient
+record if both have one. If neither does, the result is `DECEASED`. Use
+`return_format = "long"` to inspect the original discrepancies.
+
+For an ED-only analysis without linkage, use
+`reconcile_fatal_dispositions(visits)`. It corrects the two disposition
+fields when `C_Death` is affirmative and sets the flag when the category
+or discharge value indicates death. Keep the original data to audit
+changes.
 
 > **Status.**
 > [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)

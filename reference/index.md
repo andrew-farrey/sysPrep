@@ -49,6 +49,8 @@ both problems at once.
 
 - [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
   : Link ED and inpatient admission records into unified care episodes
+- [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md)
+  : Reconcile fatal discharge dispositions for individual visits
 
 ## Geographic Attribution
 

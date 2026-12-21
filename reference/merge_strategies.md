@@ -185,9 +185,9 @@ The strategies are:
 
 - `prefer_yes`:
 
-  If any value is affirmative (case-insensitive `"Yes"`, or `1`/`"1"`
-  for 0/1-coded flag columns), the merged value is that affirmative
-  value; otherwise `primary_value`.
+  If any value is affirmative (case-insensitive `"Yes"`, `TRUE`, or
+  `1`/`"1"` for 0/1-coded flag columns), keep that affirmative value;
+  otherwise keep `primary_value`.
 
 - `prefer_admission`:
 
@@ -209,8 +209,8 @@ The strategies are:
   the result does not depend on whether the ED record also carries
   `HasBeenAdmitted`. Then another admission-class row's value is kept,
   then the primary row's. Deaths do not depend on the strategy chosen
-  for either field: `episode_died_flag()` flags an episode when any of
-  its rows has `C_Death` affirmative or a `DECEASED`
+  for either field: `episode_died_flag()` flags an episode for a fatal
+  discharge value, affirmative `C_Death` or a `DECEASED`
   `DispositionCategory`, and `mark_episode_deaths()` then sets `C_Death`
   to affirmative (in the coding read from the whole `C_Death` column)
   and `DispositionCategory` to `DECEASED` for the episode, so the two

@@ -295,11 +295,11 @@ discarded.</p>
 <h3 id="merge-behavior-return-format-collapsed-the-default-">Merge behavior (<code>return_format = "collapsed"</code>, the default)<a class="anchor" aria-label="anchor" href="#merge-behavior-return-format-collapsed-the-default-"></a></h3>
 
 
-<p>One principle decides how the records of an episode are combined: <strong>only
-the <code>HasBeen_</code> flags, <code>C_Death</code> and <code>DispositionCategory</code> are collapsed to
+<p>The <code>HasBeen_</code> flags, <code>C_Death</code> and <code>DispositionCategory</code> are collapsed to
 one value, so the kept row reflects the whole encounter of care (just as a
 correctly submitted record with <code>HasBeenE = 1</code> and <code>HasBeenAdmitted = 1</code>
-would). Every other field keeps what either record holds.</strong> A visit can
+would). Fatal episodes also retain a single fatal discharge value.
+Other fields follow the preservation rules below. A visit can
 always be pulled again through the API to compare, but the linked row should
 not lose clinical information on its way there.</p>
 <p>The <strong>primary row</strong> is the <code>"ED"</code>-class row of the episode if there is one,
@@ -383,16 +383,21 @@ because it reflects the whole encounter of care: an ED <code>ADMIT</code> or
 result does not depend on whether the ED record also carries
 <code>HasBeenAdmitted</code>. Then another admission-class row's value is kept.</p>
 <p>Deaths are handled the same way whatever strategies are chosen. For every
-episode in which any record has <code>C_Death</code> affirmative or a
-<code>DECEASED</code> <code>DispositionCategory</code>, the kept row has <code>C_Death</code> affirmative
+episode with an affirmative <code>C_Death</code>, a <code>DECEASED</code> category or an NSSP
+fatal discharge code or label, the kept row has <code>C_Death</code> affirmative
 (<code>"Yes"</code> for ESSENCE's own <code>Yes</code>/<code>No</code>; <code>"1"</code> or <code>1</code> when the column is
-already 0/1, read from the whole column) <strong>and</strong>
+already 0/1, or <code>TRUE</code> for logical flags) <strong>and</strong>
 <code>DispositionCategory = "DECEASED"</code>, so the two fields never disagree about
 a death. Each field is derived from the other, so this can change a <code>"No"</code>
 or a category that both records carried. The rule also covers a record with
 no linked counterpart: a standalone ED visit with <code>C_Death</code> affirmative and
 a <code>DISCHARGED</code> category becomes <code>DECEASED</code>, just as it would if it also
-carried <code>HasBeenAdmitted</code>. No other field of an unlinked record changes.</p>
+carried <code>HasBeenAdmitted</code>. For fatal episodes, <code>Discharge_Disposition</code>
+keeps a recognized fatal code or label from the source records, preferring
+the inpatient pull when both supply one. If neither supplies one, the
+value becomes <code>DECEASED</code>. This takes precedence over merge overrides.
+Only fields present are updated. For individual visits without linkage,
+<code><a href="reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code> applies the same rule row by row.</p>
 </div>
 
 <div class="section">
@@ -463,7 +468,8 @@ differ, rather than dropping a value that is known).</p></dd>
 
 </dl><p>Set <code>return_format = "long"</code> to get the diagnostic long-format output
 instead: one row per patient-class per episode, with no merge applied.
-Useful for inspecting the raw linkage mechanism directly.</p>
+This preserves source death indicators and dispositions so you can
+inspect disagreements between the source records.</p>
 </div>
 
 
