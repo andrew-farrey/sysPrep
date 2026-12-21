@@ -79,6 +79,7 @@ reference:
       episodes, correcting both problems at once.
     contents:
       - link_encounters
+      - reconcile_fatal_dispositions
 
   - title: "Geographic Attribution"
     desc: >

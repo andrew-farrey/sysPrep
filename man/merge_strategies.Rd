@@ -161,8 +161,8 @@ convention, not user-configurable) and \code{delimiter} separates values
 within each half. Unions unique values within each half separately,
 then rejoins.}
 \item{\code{prefer_yes}}{If any value is affirmative (case-insensitive
-\code{"Yes"}, or \code{1}/\code{"1"} for 0/1-coded flag columns), the merged value is
-that affirmative value; otherwise \code{primary_value}.}
+\code{"Yes"}, \code{TRUE}, or \code{1}/\code{"1"} for 0/1-coded flag columns), keep that
+affirmative value; otherwise keep \code{primary_value}.}
 \item{\code{prefer_admission}}{The value from whichever row's
 \code{patient_class} indicates an admission (Inpatient, Direct Admit, or
 Admitted), if that row has a non-missing value; otherwise
@@ -180,7 +180,7 @@ the result does not depend on whether the ED record also carries
 \code{HasBeenAdmitted}. Then another admission-class
 row's value is kept, then the primary row's. Deaths do not depend on
 the strategy chosen for either field: \code{episode_died_flag()} flags an
-episode when any of its rows has \code{C_Death} affirmative or a
+episode for a fatal discharge value, affirmative \code{C_Death} or a
 \code{DECEASED} \code{DispositionCategory}, and \code{mark_episode_deaths()} then
 sets \code{C_Death} to affirmative (in the coding read from the whole
 \code{C_Death} column) and \code{DispositionCategory} to \code{DECEASED} for the

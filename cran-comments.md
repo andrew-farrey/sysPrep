@@ -1,18 +1,20 @@
 ## Version 0.2.2 (GitHub release only)
 
-Version 0.2.2 is a patch release on GitHub (see `NEWS.md`). It is not submitted
-to CRAN, and it does not replace the 0.2.1 submission below. Checks on the
-0.2.2 sources, local Windows 11, R 4.6.1 (ucrt), x86_64-w64-mingw32:
+Version 0.2.2 is in preparation for GitHub. The 0.2.1 submission below
+remains separate. Local checks on 2026-12-21 include the three-field
+fatal disposition rule and standalone function (Windows, R 4.6.2).
 
 * `R CMD check --as-cran` (`devtools::check(cran = TRUE)`): 0 errors,
   0 warnings, 0 notes. The new-submission NOTE listed below did not appear in
   this local run, which does not reach CRAN's incoming feasibility check.
-* 431 test blocks (1,309 expectations), 0 failures; 100% line coverage
+* 438 test blocks (1,366 expectations), 0 failures; 100% line coverage
   (`covr::package_coverage()`).
-* `spelling::spell_check_package()`: no errors. `urlchecker::url_check()`: all
-  28 URLs correct.
-* `air format --check .`, `jarl check .`, and `lintr::lint_package()` report
-  nothing.
+* URL checks passed. Spelling and lintr passed in a clean copy of the
+  package sources. Air and jarl passed for the changed R files.
+* The pkgdown home page and encounter linkage article built successfully.
+
+The following remote checks predate the three-field reconciliation changes.
+
 * R-hub (`rhub.yaml`, 0.2.2 sources): linux, windows, macos-arm64,
   ubuntu-release, ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and
   vnu all passed. The Intel `macos` (R-devel) job was left out of the final

@@ -10,6 +10,7 @@ export(classify_duplicates)
 export(dedupe)
 export(filter_care_setting)
 export(link_encounters)
+export(reconcile_fatal_dispositions)
 export(review_facility_ed_visits)
 export(summarize_duplicates)
 importFrom(cli,

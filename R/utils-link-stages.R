@@ -917,8 +917,8 @@ collapse_episodes <- function(
   # when no such field is present ----
   severity_col <- rules$column[rules$strategy == "prefer_severity"][1L]
 
-  # A death named by any record of the episode, in C_Death or in a
-  # DECEASED disposition, is flagged before the rows are reconciled, so it
+  # A death in any of the three fields on any record of the episode
+  # is flagged before the rows are reconciled, so it
   # holds under any merge strategy. It applies to every episode, linked or
   # not: whether a record happens to be a single row or to carry an admission
   # class must not decide whether its death is counted ----
@@ -927,11 +927,6 @@ collapse_episodes <- function(
     severity_col[!is.na(severity_col)]
   )
   single_row$.episode_died <- episode_died_flag(single_row, disposition_cols)
-  single_row <- mark_episode_deaths(
-    single_row,
-    reference = result,
-    disposition_cols = disposition_cols
-  )
 
   if (nrow(multi_row) > 0L) {
     multi_row$.episode_died <- episode_died_flag(multi_row, disposition_cols)
@@ -942,14 +937,29 @@ collapse_episodes <- function(
       severity_col,
       has_been_cols
     )
-    multi_row <- mark_episode_deaths(
-      multi_row,
-      reference = result,
-      disposition_cols = disposition_cols
-    )
   }
 
-  dplyr::bind_rows(single_row, multi_row) |>
+  collapsed <- dplyr::bind_rows(single_row, multi_row)
+  died <- collapsed$.episode_died
+  collapsed <- mark_episode_deaths(collapsed, result, disposition_cols)
+  if ("discharge_disposition" %in% names(collapsed) && any(died)) {
+    # Look up original fatal values before concatenation obscures the codes.
+    # Prefer an inpatient value when both pulls supply a fatal disposition.
+    candidates <- which(fatal_discharge(result$discharge_disposition))
+    if (".link_pull" %in% names(result)) {
+      inpatient <- result$.link_pull[candidates] == "inpatient"
+      candidates <- candidates[order(!inpatient)]
+    }
+    idx <- match(collapsed$.episode_id[died], result$.episode_id[candidates])
+    values <- as.character(result$discharge_disposition[candidates[idx]])
+    values[is.na(idx)] <- "DECEASED"
+    collapsed$discharge_disposition <- as.character(
+      collapsed$discharge_disposition
+    )
+    collapsed$discharge_disposition[died] <- values
+  }
+
+  collapsed |>
     dplyr::select(-dplyr::any_of(".link_pull")) |>
     dplyr::mutate(.index_encounter = TRUE) |>
     dplyr::arrange(.data[[".episode_id"]])

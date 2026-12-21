@@ -219,11 +219,11 @@ discarded.
 
 \subsection{Merge behavior (\code{return_format = "collapsed"}, the default)}{
 
-One principle decides how the records of an episode are combined: \strong{only
-the \code{HasBeen_} flags, \code{C_Death} and \code{DispositionCategory} are collapsed to
+The \code{HasBeen_} flags, \code{C_Death} and \code{DispositionCategory} are collapsed to
 one value, so the kept row reflects the whole encounter of care (just as a
 correctly submitted record with \code{HasBeenE = 1} and \code{HasBeenAdmitted = 1}
-would). Every other field keeps what either record holds.} A visit can
+would). Fatal episodes also retain a single fatal discharge value.
+Other fields follow the preservation rules below. A visit can
 always be pulled again through the API to compare, but the linked row should
 not lose clinical information on its way there.
 
@@ -300,16 +300,21 @@ result does not depend on whether the ED record also carries
 \code{HasBeenAdmitted}. Then another admission-class row's value is kept.
 
 Deaths are handled the same way whatever strategies are chosen. For every
-episode in which any record has \code{C_Death} affirmative or a
-\code{DECEASED} \code{DispositionCategory}, the kept row has \code{C_Death} affirmative
+episode with an affirmative \code{C_Death}, a \code{DECEASED} category or an NSSP
+fatal discharge code or label, the kept row has \code{C_Death} affirmative
 (\code{"Yes"} for ESSENCE's own \code{Yes}/\code{No}; \code{"1"} or \code{1} when the column is
-already 0/1, read from the whole column) \strong{and}
+already 0/1, or \code{TRUE} for logical flags) \strong{and}
 \code{DispositionCategory = "DECEASED"}, so the two fields never disagree about
 a death. Each field is derived from the other, so this can change a \code{"No"}
 or a category that both records carried. The rule also covers a record with
 no linked counterpart: a standalone ED visit with \code{C_Death} affirmative and
 a \code{DISCHARGED} category becomes \code{DECEASED}, just as it would if it also
-carried \code{HasBeenAdmitted}. No other field of an unlinked record changes.
+carried \code{HasBeenAdmitted}. For fatal episodes, \code{Discharge_Disposition}
+keeps a recognized fatal code or label from the source records, preferring
+the inpatient pull when both supply one. If neither supplies one, the
+value becomes \code{DECEASED}. This takes precedence over merge overrides.
+Only fields present are updated. For individual visits without linkage,
+\code{\link[=reconcile_fatal_dispositions]{reconcile_fatal_dispositions()}} applies the same rule row by row.
 }
 
 \subsection{Choosing a different rule}{
@@ -359,7 +364,8 @@ differ, rather than dropping a value that is known).}
 
 Set \code{return_format = "long"} to get the diagnostic long-format output
 instead: one row per patient-class per episode, with no merge applied.
-Useful for inspecting the raw linkage mechanism directly.
+This preserves source death indicators and dispositions so you can
+inspect disagreements between the source records.
 }
 
 }

@@ -239,18 +239,14 @@ merge_linked_episodes <- function(
   severity_row <- rep(NA_integer_, n_ep)
   if (!is.na(severity_col)) {
     category <- as.character(multi_row[[severity_col]])
-    died_flag <- if ("c_death" %in% names(multi_row)) {
-      tolower(trimws(as.character(multi_row[["c_death"]]))) %in% c("yes", "1")
-    } else {
-      rep(FALSE, n)
-    }
+    died_flag <- fatal_visit_flag(multi_row)
     severity_row <- vapply(
       seq_len(n_ep),
       function(e) {
         rows <- groups[[e]]
         category_e <- category[rows]
-        # When no record's category is DECEASED, a record whose C_Death is
-        # affirmative names the death and ranks as DECEASED, so the companion
+        # When no category is DECEASED, a fatal discharge or affirmative
+        # flag ranks as DECEASED so the companion
         # fields (Discharge_Disposition, times) come from the record that
         # reports it, matching the DECEASED category the episode leaves
         # with. A record whose category already says DECEASED takes
@@ -362,7 +358,7 @@ merge_linked_episodes <- function(
         x[pick_by(!is.na(size), -size)]
       },
       prefer_yes = {
-        yes <- !is.na(x) & tolower(as.character(x)) %in% c("yes", "1")
+        yes <- affirmative_death(x)
         x[pick_by(yes, rep(0, n))]
       },
       recompute_length = {

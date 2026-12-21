@@ -116,11 +116,11 @@
 #'
 #' ## Merge behavior (`return_format = "collapsed"`, the default)
 #'
-#' One principle decides how the records of an episode are combined: **only
-#' the `HasBeen_` flags, `C_Death` and `DispositionCategory` are collapsed to
+#' The `HasBeen_` flags, `C_Death` and `DispositionCategory` are collapsed to
 #' one value, so the kept row reflects the whole encounter of care (just as a
 #' correctly submitted record with `HasBeenE = 1` and `HasBeenAdmitted = 1`
-#' would). Every other field keeps what either record holds.** A visit can
+#' would). Fatal episodes also retain a single fatal discharge value.
+#' Other fields follow the preservation rules below. A visit can
 #' always be pulled again through the API to compare, but the linked row should
 #' not lose clinical information on its way there.
 #'
@@ -199,16 +199,21 @@
 #' `HasBeenAdmitted`. Then another admission-class row's value is kept.
 #'
 #' Deaths are handled the same way whatever strategies are chosen. For every
-#' episode in which any record has `C_Death` affirmative or a
-#' `DECEASED` `DispositionCategory`, the kept row has `C_Death` affirmative
+#' episode with an affirmative `C_Death`, a `DECEASED` category or an NSSP
+#' fatal discharge code or label, the kept row has `C_Death` affirmative
 #' (`"Yes"` for ESSENCE's own `Yes`/`No`; `"1"` or `1` when the column is
-#' already 0/1, read from the whole column) **and**
+#' already 0/1, or `TRUE` for logical flags) **and**
 #' `DispositionCategory = "DECEASED"`, so the two fields never disagree about
 #' a death. Each field is derived from the other, so this can change a `"No"`
 #' or a category that both records carried. The rule also covers a record with
 #' no linked counterpart: a standalone ED visit with `C_Death` affirmative and
 #' a `DISCHARGED` category becomes `DECEASED`, just as it would if it also
-#' carried `HasBeenAdmitted`. No other field of an unlinked record changes.
+#' carried `HasBeenAdmitted`. For fatal episodes, `Discharge_Disposition`
+#' keeps a recognized fatal code or label from the source records, preferring
+#' the inpatient pull when both supply one. If neither supplies one, the
+#' value becomes `DECEASED`. This takes precedence over merge overrides.
+#' Only fields present are updated. For individual visits without linkage,
+#' [reconcile_fatal_dispositions()] applies the same rule row by row.
 #'
 #' ### Choosing a different rule
 #'
@@ -257,7 +262,8 @@
 #'
 #' Set `return_format = "long"` to get the diagnostic long-format output
 #' instead: one row per patient-class per episode, with no merge applied.
-#' Useful for inspecting the raw linkage mechanism directly.
+#' This preserves source death indicators and dispositions so you can
+#' inspect disagreements between the source records.
 #'
 #' ## Required fields
 #'

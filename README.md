@@ -47,7 +47,7 @@ materially affecting conclusions. They are most valuable for
 **small-count, high-impact case definitions**, where external validity
 and minimizing false-positive clusters/anomalies matter most.
 
-Raw ESSENCE data pulls can present four categories of data quality issues
+Raw ESSENCE data pulls can present five categories of data quality issues
 that bias case counts or distort cluster/anomaly detection if left
 unaddressed:
 
@@ -55,6 +55,7 @@ unaddressed:
 |---------|-----------|
 | **Duplicate Records**: multiple rows per visit due to visit date changes to the initial record, patient ID corrections, and patient class transitions | `dedupe()`, `summarize_duplicates()`, `classify_duplicates()` |
 | **Non-Emergency Providers**: facilities without EDs, and free-standing emergency departments (FSEDs) onboarded to ESSENCE with a non-emergency `FacilityType`, included in pulls | `filter_care_setting()`, `review_facility_ed_visits()` |
+| **Outdated discharge dispositions** can obscure deaths when a working disposition conflicts with the death indicator | `reconcile_fatal_dispositions()` |
 | **Mis-Submitted and Invisible Direct Admissions**: some inpatient admissions are mistakenly submitted as unrelated to a preceding ED visit (a data quality artifact), and genuine direct admissions are excluded entirely from HasBeenE = 1 queries | `link_encounters()` |
 | **Out-of-State and OTHER_REGION (unknown residence) Visits**: these visits' `Region` doesn't match any in-state value, so ordinary region-scoped rollups (maps, county summary tables) silently exclude them with no explicit filter required, understating burden at the location where care was actually delivered | `assign_treating_geography()`, `assign_facility_geography()` |
 
@@ -70,7 +71,7 @@ apply to either:
 
 | ESSENCE `datasource` code | Full name | Used by |
 |----------------------------|-----------|---------|
-| `va_er`, `va_hosp` | Patient Location (Full Details), Facility Location (Full Details) | `dedupe()`, `summarize_duplicates()`, `classify_duplicates()`, `filter_care_setting()`, `review_facility_ed_visits()`, `link_encounters()`, `assign_treating_geography()`, `assign_facility_geography()` |
+| `va_er`, `va_hosp` | Patient Location (Full Details), Facility Location (Full Details) | `dedupe()`, `summarize_duplicates()`, `classify_duplicates()`, `filter_care_setting()`, `review_facility_ed_visits()`, `reconcile_fatal_dispositions()`, `link_encounters()`, `assign_treating_geography()`, `assign_facility_geography()` |
 
 Column names and expected value formats (e.g., `{SITE}_{REGION}` region strings,
 `HasBeenE`/`HasBeenAdmitted` flags) reflect these two data sources. Pulls

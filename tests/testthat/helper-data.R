@@ -112,7 +112,7 @@ make_data_with_dups <- function() {
 # quality issue: same facility x Visit_ID, differing merge-relevant field
 # values on each row (the scenario link_encounters()'s merge step exists to
 # handle correctly) ----
-make_readmit_merge_data <- function() {
+make_readmit_merge_data <- function(discharge = "Expired") {
   ed_row <- tibble::tibble(
     HospitalName = "Central Medical Center",
     Hospital = 1001L,
@@ -147,7 +147,7 @@ make_readmit_merge_data <- function() {
     CCDDParsed = "opioid overdose|T40.6",
     CCDDCategory_flat = "Overdose;Toxicology",
     C_Death = "Yes",
-    Discharge_Disposition = "Expired",
+    Discharge_Disposition = discharge,
     DispositionCategory = "DECEASED"
   )
 

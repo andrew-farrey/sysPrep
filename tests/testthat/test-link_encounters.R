@@ -1009,14 +1009,14 @@ test_that("link_encounters() applies prefer_yes to c_death in collapsed output",
   expect_equal(result$c_death, "Yes")
 })
 
-test_that("link_encounters() keeps both Discharge_Disposition texts by default, and follow_severity on request", {
+test_that("link_encounters() keeps a fatal Discharge_Disposition under either merge strategy", {
   fixture <- make_readmit_merge_data()
   result <- suppressMessages(
     link_encounters(fixture$ed_data, fixture$inpatient_admission_data)
   )
   # every field except the flags, C_Death and the category keeps what both
   # records hold
-  expect_equal(result$discharge_disposition, "Discharged to home; Expired")
+  expect_equal(result$discharge_disposition, "Expired")
   expect_equal(result$disposition_category, "DECEASED")
 
   followed <- suppressMessages(
@@ -1071,7 +1071,7 @@ test_that("severity_row_index() returns NA when every value is 'none' or UNKNOWN
 
 test_that("an inpatient 'none' never overrides a known category on the ED record", {
   for (ed_value in c("DISCHARGED", "ADMIT", "TRANSFERRED")) {
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture$ed_data$DispositionCategory <- ed_value
     fixture$inpatient_admission_data$DispositionCategory <- "none"
     fixture$inpatient_admission_data$C_Death <- "No"
@@ -1083,7 +1083,7 @@ test_that("an inpatient 'none' never overrides a known category on the ED record
 })
 
 test_that("an ED 'none' gives way to a known category on the inpatient record", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$ed_data$DispositionCategory <- "none"
   fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
   fixture$inpatient_admission_data$C_Death <- "No"
@@ -1218,7 +1218,7 @@ test_that("merge_prefer_severity() falls back to primary_value when every value 
 })
 
 test_that("link_encounters() keeps DECEASED recorded on the inpatient record and marks C_Death", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   # the inpatient record names the death but leaves C_Death unmarked
   fixture$inpatient_admission_data$C_Death <- "No"
   result <- suppressMessages(
@@ -1229,7 +1229,7 @@ test_that("link_encounters() keeps DECEASED recorded on the inpatient record and
 })
 
 test_that("link_encounters() keeps TRANSFERRED over DISCHARGED without touching C_Death", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$inpatient_admission_data$C_Death <- "No"
   fixture$inpatient_admission_data$DispositionCategory <- "TRANSFERRED"
   result <- suppressMessages(
@@ -1240,7 +1240,7 @@ test_that("link_encounters() keeps TRANSFERRED over DISCHARGED without touching 
 })
 
 test_that("link_encounters() keeps DECEASED on the ED record even when it also has HasBeenAdmitted = 1", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$ed_data$HasBeenAdmitted <- 1L
   fixture$ed_data$DispositionCategory <- "DECEASED"
   fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
@@ -1357,14 +1357,14 @@ test_that("Discharge_Disposition follows DispositionCategory to the ED record wh
   expect_equal(result$discharge_disposition, "Expired")
 })
 
-test_that("Discharge_Disposition falls back when the winning record has none", {
+test_that("a fatal episode with no fatal discharge value uses DECEASED", {
   fixture <- make_readmit_merge_data()
   fixture$inpatient_admission_data$Discharge_Disposition <- NA_character_
   result <- suppressMessages(
     link_encounters(fixture$ed_data, fixture$inpatient_admission_data)
   )
   expect_equal(result$disposition_category, "DECEASED")
-  expect_equal(result$discharge_disposition, "Discharged to home")
+  expect_equal(result$discharge_disposition, "DECEASED")
 })
 
 test_that("follow_severity falls back to prefer_admission when no prefer_severity field is present", {
@@ -1440,7 +1440,7 @@ test_that("an ED DISCHARGED followed by an inpatient ADMIT merges to ADMIT", {
 
 test_that("an inpatient TRANSFERRED is kept over an ED ADMIT or DISCHARGED", {
   for (ed_value in c("ADMIT", "DISCHARGED")) {
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture$ed_data$DispositionCategory <- ed_value
     fixture$inpatient_admission_data$DispositionCategory <- "TRANSFERRED"
     fixture$inpatient_admission_data$C_Death <- "No"
@@ -1455,7 +1455,7 @@ test_that("an ED TRANSFERRED gives way to the inpatient record's ADMIT or DISCHA
   # the ED record holds what was known at ED discharge; the inpatient record
   # reflects the whole encounter of care
   for (inpatient_value in c("ADMIT", "DISCHARGED")) {
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture$ed_data$DispositionCategory <- "TRANSFERRED"
     fixture$inpatient_admission_data$DispositionCategory <- inpatient_value
     fixture$inpatient_admission_data$C_Death <- "No"
@@ -1469,7 +1469,7 @@ test_that("an ED TRANSFERRED gives way to the inpatient record's ADMIT or DISCHA
 test_that("DECEASED on either record outranks TRANSFERRED on the other", {
   for (side in c("ed_data", "inpatient_admission_data")) {
     other <- setdiff(c("ed_data", "inpatient_admission_data"), side)
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture[[side]]$DispositionCategory <- "DECEASED"
     fixture[[other]]$DispositionCategory <- "TRANSFERRED"
     fixture$inpatient_admission_data$C_Death <- "No"
@@ -1492,7 +1492,7 @@ test_that("a death on either record sets C_Death whatever merge_fields says", {
     list(ed_c = "No", ed_d = "DISCHARGED", ip_c = "No", ip_d = "DECEASED")
   )
   for (case in cases) {
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture$ed_data$C_Death <- case$ed_c
     fixture$ed_data$DispositionCategory <- case$ed_d
     fixture$inpatient_admission_data$C_Death <- case$ip_c
@@ -1509,7 +1509,7 @@ test_that("a death on either record sets C_Death whatever merge_fields says", {
 })
 
 test_that("a DECEASED record sets C_Death and wins the category even under prefer_admission", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$ed_data$DispositionCategory <- "DECEASED"
   fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
   fixture$inpatient_admission_data$C_Death <- "No"
@@ -1529,7 +1529,7 @@ test_that("a DECEASED record sets C_Death and wins the category even under prefe
 })
 
 test_that("C_Death stays as recorded when neither record names a death, whatever merge_fields says", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$inpatient_admission_data$C_Death <- "No"
   fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
   result <- suppressMessages(
@@ -1572,7 +1572,7 @@ test_that("a death in a text 0/1 C_Death column is written as 1 under custom mer
 test_that("C_Death affirmative on either record sets DispositionCategory to DECEASED", {
   for (side in c("ed_data", "inpatient_admission_data")) {
     other <- setdiff(c("ed_data", "inpatient_admission_data"), side)
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture[[side]]$C_Death <- "Yes"
     fixture[[side]]$DispositionCategory <- "DISCHARGED"
     fixture[[other]]$C_Death <- "No"
@@ -1591,7 +1591,7 @@ test_that("a death sets DispositionCategory to DECEASED under any merge_fields",
     c(C_Death = "prefer_yes", DispositionCategory = "prefer_admission")
   )
   for (merge_fields in strategies) {
-    fixture <- make_readmit_merge_data()
+    fixture <- make_readmit_merge_data(discharge = NA_character_)
     fixture$ed_data$C_Death <- "Yes"
     fixture$ed_data$DispositionCategory <- "TRANSFERRED"
     fixture$inpatient_admission_data$C_Death <- "No"
@@ -1609,7 +1609,7 @@ test_that("a death sets DispositionCategory to DECEASED under any merge_fields",
 })
 
 test_that("a record with no linked counterpart gets the death rule but keeps its other values", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   fixture$ed_data$C_Death <- "Yes"
   fixture$ed_data$DispositionCategory <- "DISCHARGED"
   fixture$inpatient_admission_data$Visit_ID <- "V00000099"
@@ -1827,7 +1827,7 @@ test_that("link_encounters() leaves a record with no linked counterpart unchange
 })
 
 test_that("prefer_admission is still available and takes the first admission-class row", {
-  fixture <- make_readmit_merge_data()
+  fixture <- make_readmit_merge_data(discharge = NA_character_)
   # the ED record's own "Admitted" row comes first, so its value is kept
   fixture$ed_data$HasBeenAdmitted <- 1L
   fixture$inpatient_admission_data$C_Death <- "No"
@@ -2042,7 +2042,7 @@ test_that("a linked row combines clinical information and carries every flag tha
   expect_equal(c(v3$has_been_e, v3$has_been_admitted), c(1L, 1L))
   expect_equal(v3$ccdd, "cc_c;cc_x|dd_c;dd_x")
   expect_equal(v3$c_death, "Yes")
-  expect_equal(v3$discharge_disposition, "Discharged; Expired")
+  expect_equal(v3$discharge_disposition, "Expired")
 })
 
 test_that("a HasBeen_ flag is never NA, and a 1 on either side is never lost", {

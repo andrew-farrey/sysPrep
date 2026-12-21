@@ -235,8 +235,8 @@ episode_primary_row <- function(episode, patient_class) {
 #'     within each half. Unions unique values within each half separately,
 #'     then rejoins.}
 #'   \item{`prefer_yes`}{If any value is affirmative (case-insensitive
-#'     `"Yes"`, or `1`/`"1"` for 0/1-coded flag columns), the merged value is
-#'     that affirmative value; otherwise `primary_value`.}
+#'     `"Yes"`, `TRUE`, or `1`/`"1"` for 0/1-coded flag columns), keep that
+#'     affirmative value; otherwise keep `primary_value`.}
 #'   \item{`prefer_admission`}{The value from whichever row's
 #'     `patient_class` indicates an admission (Inpatient, Direct Admit, or
 #'     Admitted), if that row has a non-missing value; otherwise
@@ -254,7 +254,7 @@ episode_primary_row <- function(episode, patient_class) {
 #'     `HasBeenAdmitted`. Then another admission-class
 #'     row's value is kept, then the primary row's. Deaths do not depend on
 #'     the strategy chosen for either field: `episode_died_flag()` flags an
-#'     episode when any of its rows has `C_Death` affirmative or a
+#'     episode for a fatal discharge value, affirmative `C_Death` or a
 #'     `DECEASED` `DispositionCategory`, and `mark_episode_deaths()` then
 #'     sets `C_Death` to affirmative (in the coding read from the whole
 #'     `C_Death` column) and `DispositionCategory` to `DECEASED` for the
@@ -554,7 +554,7 @@ merge_union_ccdd <- function(values, delimiter) {
 #' @rdname merge_strategies
 merge_prefer_yes <- function(values, primary_value) {
   values_clean <- values[!is.na(values)]
-  is_affirmative <- tolower(as.character(values_clean)) %in% c("yes", "1")
+  is_affirmative <- affirmative_death(values_clean)
   if (any(is_affirmative)) {
     return(values_clean[is_affirmative][1])
   }
@@ -664,18 +664,20 @@ merge_follow_severity <- function(
   merge_prefer_admission(values, patient_classes, primary_value)
 }
 
-#' @rdname merge_strategies
-episode_died_flag <- function(rows, disposition_cols) {
-  # A death is named by either record in the episode: C_Death affirmative
-  # ("Yes", or "1" for 0/1-coded columns) or a DECEASED disposition. The flag
-  # is per episode (every row of an episode gets the same value), so it
-  # does not depend on which row is the primary row or on the merge strategy
-  # chosen for either field ----
+fatal_visit_flag <- function(rows) {
   died <- rep(FALSE, nrow(rows))
   if ("c_death" %in% names(rows)) {
-    flag <- tolower(trimws(as.character(rows[["c_death"]])))
-    died <- died | flag %in% c("yes", "1")
+    died <- affirmative_death(rows[["c_death"]])
   }
+  if ("discharge_disposition" %in% names(rows)) {
+    died <- died | fatal_discharge(rows[["discharge_disposition"]])
+  }
+  died
+}
+
+#' @rdname merge_strategies
+episode_died_flag <- function(rows, disposition_cols) {
+  died <- fatal_visit_flag(rows)
   for (col in intersect(disposition_cols, names(rows))) {
     died <- died | disposition_severity(rows[[col]]) == 2L
   }
@@ -699,19 +701,33 @@ mark_episode_deaths <- function(
   }
 
   for (col in intersect(disposition_cols, names(result))) {
-    result[[col]] <- as.character(result[[col]])
-    result[[col]][died] <- "DECEASED"
+    result[[col]] <- set_deceased(result[[col]], died)
   }
   if (!"c_death" %in% names(result)) {
     return(result)
   }
 
-  # The coding is read from the whole column (`reference`), not just the
+  result[["c_death"]] <- set_death_flag(
+    result[["c_death"]],
+    died,
+    reference[["c_death"]]
+  )
+  result
+}
+
+set_death_flag <- function(current, died, coding = current) {
+  change <- died & !affirmative_death(current)
+  if (!any(change)) {
+    return(current)
+  }
+  # The coding is read from the whole column, not just the
   # flagged episodes: a text column holding only "0"/"1" stays 0/1 coded even
   # though the flagged rows themselves may say "0" ----
-  coding <- reference[["c_death"]]
-  seen <- tolower(as.character(coding[!is.na(coding)]))
-  yes <- if (is.integer(coding)) {
+  seen <- trimws(as.character(coding[!is.na(coding)]))
+  seen <- seen[nzchar(seen)]
+  yes <- if (is.logical(coding)) {
+    TRUE
+  } else if (is.integer(coding)) {
     1L
   } else if (is.numeric(coding)) {
     1
@@ -720,8 +736,9 @@ mark_episode_deaths <- function(
   } else {
     "Yes"
   }
-  current <- result[["c_death"]]
-  is_yes <- tolower(as.character(current)) %in% c("yes", "1")
-  result[["c_death"]][died & !is_yes] <- yes
-  result
+  if (is.factor(current)) {
+    levels(current) <- union(levels(current), yes)
+  }
+  current[change] <- yes
+  current
 }
