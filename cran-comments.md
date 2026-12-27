@@ -13,17 +13,18 @@ fatal disposition rule and standalone function (Windows, R 4.6.2).
   package sources. Air and jarl passed for the changed R files.
 * The pkgdown home page and encounter linkage article built successfully.
 
-The following remote checks predate the three-field reconciliation changes.
+Remote checks on the 0.2.2 sources with the reconciliation changes (`3df14f3`):
 
-* R-hub (`rhub.yaml`, 0.2.2 sources): linux, windows, macos-arm64,
-  ubuntu-release, ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and
-  vnu all passed. The Intel `macos` (R-devel) job was left out of the final
-  run: it failed three times before sysPrep was installed, because the runner
-  setup could not install `qpdf` through Homebrew ("brew failed with exit
-  code 1"). That is a runner problem, not a package failure, and R-devel was
-  checked on the other platforms above.
-* GitHub Actions on the 0.2.2 commit: R-CMD-check, test-coverage, lint, and
-  pkgdown (including articles) all passed.
+* win-builder (2026-12-27), R 4.6.2 (release), Windows Server 2022: 0 errors,
+  0 warnings, 1 NOTE (new submission, with the NSSP/Syndromic spelling words
+  explained below). Tests: 1,366 passes, 0 failures.
+* R-hub (`rhub.yaml`): linux, windows, ubuntu-release, ubuntu-next,
+  ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu passed. Neither `macos`
+  (R-devel) job produced a check result: the macos-arm64 job was never
+  acquired by a hosted runner, and the Intel runner lost communication with
+  the server.
+* GitHub Actions: R-CMD-check, test-coverage, lint, pkgdown, and CodeQL all
+  passed.
 
 ## Submission
 
