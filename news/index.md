@@ -61,6 +61,8 @@ sysPrep is not yet on CRAN.
 
 ## sysPrep 0.2.1
 
+CRAN release: 2026-12-29
+
 This release changes how
 [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
 reconciles the two records of a linked episode, and fixes the record ID
