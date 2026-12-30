@@ -315,6 +315,12 @@ the inpatient pull when both supply one. If neither supplies one, the
 value becomes \code{DECEASED}. This takes precedence over merge overrides.
 Only fields present are updated. For individual visits without linkage,
 \code{\link[=reconcile_fatal_dispositions]{reconcile_fatal_dispositions()}} applies the same rule row by row.
+
+Preferring the inpatient value between two fatal values is this package's
+choice, not an ESSENCE rule. \code{return_format = "long"} keeps the original
+values for investigation. ESSENCE reports \code{C_Death} as a character field
+containing \code{"Yes"} or \code{"No"}; 0/1 and logical values are accepted for
+previously transformed data.
 }
 
 \subsection{Choosing a different rule}{
@@ -327,7 +333,9 @@ other row's informative value unless the accumulated text (\code{"; "}-
 separated) already contains it as whole words or whole codes, so
 complaint text or a diagnosis or SNOMED code present in one record but
 not the other is kept (\code{"fall"} is not found in \code{"waterfall"}, nor
-\code{"R10.9"} in \code{"R10.90"}).}
+\code{"R10.9"} in \code{"R10.90"}). The exception is \code{Discharge_Disposition} in a
+fatal episode, which keeps one fatal value (see "Deaths and the
+disposition").}
 \item{\code{"union_delimited"}}{Splits each row's value on \code{merge_delimiter},
 takes the union of unique parts (preserving order of first
 appearance), rejoins with the same delimiter, keeping a delimiter at
@@ -338,7 +346,8 @@ structure (\code{CCDD}/\code{CCDDParsed}). Splits on \code{|} into CC/DD halves
 on \code{merge_delimiter}, unions unique values within each half
 separately, rejoins.}
 \item{\code{"prefer_yes"}}{If any row's value is affirmative (case-insensitive
-\code{"Yes"}, or \code{1}/\code{"1"} for 0/1-coded flag columns), the merged value is
+\code{"Yes"}, \code{TRUE}, or \code{1}/\code{"1"} for 0/1-coded flag columns),
+the merged value is
 that row's affirmative value. Otherwise falls back to the primary
 row's value.}
 \item{\code{"prefer_primary"}}{The primary row's value, even when it is empty.}

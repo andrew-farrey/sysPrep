@@ -191,7 +191,7 @@ test_that("link_encounters() informs when fallback_visit_col recovers a match", 
       inp,
       fallback_visit_col = C_BioSense_ID
     )),
-    "matched another row via"
+    "2 record.*into 1 episode"
   )
 })
 
@@ -2740,5 +2740,49 @@ test_that("link_encounters() tracks a reordered input for both return formats", 
       link_encounters(ed, ip, return_format = fmt, clean_names = FALSE)
     )
     expect_equal(names(out)[seq_along(ed)], names(ed))
+  }
+})
+
+test_that("fallback messages count source records and linked episodes", {
+  ed <- tibble::tibble(
+    Hospital = c("1", "1", "1", "1", "1", "2"),
+    Visit_ID = NA_character_,
+    alt = c("a", "a", "b", "b", "solo", "a"),
+    HasBeenE = 1L,
+    HasBeenAdmitted = c(0L, 0L, 0L, 0L, 1L, 0L),
+    Date = "2023-01-01",
+    Time = "08:00:00"
+  )
+  messages <- testthat::capture_messages(
+    link_encounters(ed, ed[0L, ], fallback_visit_col = alt)
+  )
+  result <- suppressMessages(
+    link_encounters(ed, ed[0L, ], fallback_visit_col = alt)
+  )
+  expect_match(
+    paste(messages, collapse = ""),
+    "6 source record.*4 record.*into 2 episode.*2 remained unlinked"
+  )
+  expect_equal(nrow(result), 4L)
+  expect_silent(
+    link_encounters(ed, ed[0L, ], fallback_visit_col = alt, verbose = FALSE)
+  )
+})
+
+test_that("a suffixed episode id never takes an existing visit's id", {
+  ed <- tibble::tibble(
+    Hospital = c("St_Mary", "St", "St"),
+    Visit_ID = c("1_2", "Mary_1_2", "Mary_1_2_1"),
+    HasBeenE = 1L,
+    HasBeenAdmitted = 0L,
+    C_Death = c("No", "No", "Yes"),
+    Date = "2023-01-01",
+    Time = "08:00:00"
+  )
+  for (data in list(ed, ed[3:1, ])) {
+    result <- suppressMessages(link_encounters(data, data[0L, ]))
+    expect_equal(nrow(result), 3L)
+    expect_equal(anyDuplicated(result$.episode_id), 0L)
+    expect_equal(result$visit_id[result$c_death == "Yes"], "Mary_1_2_1")
   }
 })

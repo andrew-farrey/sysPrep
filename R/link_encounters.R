@@ -215,6 +215,12 @@
 #' Only fields present are updated. For individual visits without linkage,
 #' [reconcile_fatal_dispositions()] applies the same rule row by row.
 #'
+#' Preferring the inpatient value between two fatal values is this package's
+#' choice, not an ESSENCE rule. `return_format = "long"` keeps the original
+#' values for investigation. ESSENCE reports `C_Death` as a character field
+#' containing `"Yes"` or `"No"`; 0/1 and logical values are accepted for
+#' previously transformed data.
+#'
 #' ### Choosing a different rule
 #'
 #' `merge_fields` replaces the rule for the columns it names and leaves every
@@ -225,7 +231,9 @@
 #'     separated) already contains it as whole words or whole codes, so
 #'     complaint text or a diagnosis or SNOMED code present in one record but
 #'     not the other is kept (`"fall"` is not found in `"waterfall"`, nor
-#'     `"R10.9"` in `"R10.90"`).}
+#'     `"R10.9"` in `"R10.90"`). The exception is `Discharge_Disposition` in a
+#'     fatal episode, which keeps one fatal value (see "Deaths and the
+#'     disposition").}
 #'   \item{`"union_delimited"`}{Splits each row's value on `merge_delimiter`,
 #'     takes the union of unique parts (preserving order of first
 #'     appearance), rejoins with the same delimiter, keeping a delimiter at
@@ -236,7 +244,8 @@
 #'     on `merge_delimiter`, unions unique values within each half
 #'     separately, rejoins.}
 #'   \item{`"prefer_yes"`}{If any row's value is affirmative (case-insensitive
-#'     `"Yes"`, or `1`/`"1"` for 0/1-coded flag columns), the merged value is
+#'     `"Yes"`, `TRUE`, or `1`/`"1"` for 0/1-coded flag columns),
+#'     the merged value is
 #'     that row's affirmative value. Otherwise falls back to the primary
 #'     row's value.}
 #'   \item{`"prefer_primary"`}{The primary row's value, even when it is empty.}

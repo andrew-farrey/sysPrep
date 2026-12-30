@@ -14,6 +14,16 @@
 #' for a logical flag. Rows without evidence of death are left alone.
 #' Corrected fields become character if needed. Raw ESSENCE names
 #' (including `Discharge_Disposition`) and snake_case names are accepted.
+#' A column named exactly as in `data` is always the one used. If no name
+#' matches exactly and more than one matches after cleaning (for example
+#' `DischargeDisposition` beside `Discharge_Disposition` when you ask for
+#' `discharge_disposition`), the function aborts.
+#'
+#' All three columns are required. ESSENCE reports `C_Death` as a character
+#' field containing `"Yes"` or `"No"`; numeric and character 0/1 indicators
+#' and logical values are also accepted for previously transformed data.
+#' The rule reconciles evidence recorded in ESSENCE. It has not been
+#' validated against mortality records.
 #'
 #' @param data A data frame of visits.
 #' @param death_col,category_col,discharge_col Bare or quoted column names for
@@ -45,9 +55,15 @@ reconcile_fatal_dispositions <- function(
   original <- names(data)
   data <- clean_names_safe(data)
   name_map <- input_name_map(original, names(data))
-  death <- resolve_col_str(data, rlang::ensym(death_col))
-  category <- resolve_col_str(data, rlang::ensym(category_col))
-  discharge <- resolve_col_str(data, rlang::ensym(discharge_col))
+  # Columns are located by the input's own names, before cleaning can rename
+  # one of two look-alike columns ----
+  death <- names(data)[input_col_position(original, rlang::ensym(death_col))]
+  category <- names(data)[
+    input_col_position(original, rlang::ensym(category_col))
+  ]
+  discharge <- names(data)[
+    input_col_position(original, rlang::ensym(discharge_col))
+  ]
   if (anyDuplicated(c(death, category, discharge)) > 0L) {
     cli::cli_abort("The death and disposition columns must be distinct.")
   }
@@ -64,6 +80,38 @@ reconcile_fatal_dispositions <- function(
     cli::cli_inform(paste("Visits with corrected fatal dispositions:", count))
   }
   finish_names(data, clean_names, name_map)
+}
+
+# The position of a column argument among the input's original names: an exact
+# match first, otherwise each name cleaned on its own, so that janitor's
+# suffixing of duplicates cannot hide an ambiguity
+input_col_position <- function(original, col_sym, call = rlang::caller_env()) {
+  col <- rlang::as_string(col_sym)
+  hit <- which(original == col)
+  if (length(hit) == 0L) {
+    cleaned <- vapply(
+      original,
+      janitor::make_clean_names,
+      character(1),
+      USE.NAMES = FALSE
+    )
+    hit <- which(
+      cleaned == janitor::make_clean_names(col) & !startsWith(original, ".")
+    )
+  }
+  if (length(hit) == 0L) {
+    cli::cli_abort("Column {.val {col}} not found in data.", call = call)
+  }
+  if (length(hit) > 1L) {
+    cli::cli_abort(
+      c(
+        "{.val {col}} matches more than one column: {.val {original[hit]}}.",
+        "i" = "Name the column exactly as it appears in the data."
+      ),
+      call = call
+    )
+  }
+  hit
 }
 
 affirmative_death <- function(x) {

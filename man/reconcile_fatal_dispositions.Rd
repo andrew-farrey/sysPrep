@@ -43,6 +43,16 @@ for text, \code{1} for a numeric flag, \code{"1"} for text coded 0/1, or \code{T
 for a logical flag. Rows without evidence of death are left alone.
 Corrected fields become character if needed. Raw ESSENCE names
 (including \code{Discharge_Disposition}) and snake_case names are accepted.
+A column named exactly as in \code{data} is always the one used. If no name
+matches exactly and more than one matches after cleaning (for example
+\code{DischargeDisposition} beside \code{Discharge_Disposition} when you ask for
+\code{discharge_disposition}), the function aborts.
+
+All three columns are required. ESSENCE reports \code{C_Death} as a character
+field containing \code{"Yes"} or \code{"No"}; numeric and character 0/1 indicators
+and logical values are also accepted for previously transformed data.
+The rule reconciles evidence recorded in ESSENCE. It has not been
+validated against mortality records.
 }
 \examples{
 visits <- data.frame(

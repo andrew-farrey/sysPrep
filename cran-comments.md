@@ -1,19 +1,19 @@
 ## Version 0.2.2 (GitHub release only)
 
 Version 0.2.2 is in preparation for GitHub. The 0.2.1 submission below
-remains separate. Local checks on 2026-12-21 include the three-field
-fatal disposition rule and standalone function (Windows, R 4.6.2).
+remains separate. Local checks on 2026-12-30 (Windows 11, R 4.6.1)
+include the column resolution, fallback message, and episode ID fixes.
 
 * `R CMD check --as-cran` (`devtools::check(cran = TRUE)`): 0 errors,
   0 warnings, 0 notes. The new-submission NOTE listed below did not appear in
   this local run, which does not reach CRAN's incoming feasibility check.
-* 438 test blocks (1,366 expectations), 0 failures; 100% line coverage
+* 442 test blocks (1,392 expectations), 0 failures; 100% line coverage
   (`covr::package_coverage()`).
 * URL checks passed. Spelling and lintr passed in a clean copy of the
   package sources. Air and jarl passed for the changed R files.
-* The pkgdown home page and encounter linkage article built successfully.
+* The pkgdown home page and reference pages built successfully.
 
-Remote checks on the 0.2.2 sources with the reconciliation changes (`3df14f3`):
+The following remote checks ran on `3df14f3`, before the 2026-12-30 fixes:
 
 * win-builder (2026-12-27), R 4.6.2 (release), Windows Server 2022: 0 errors,
   0 warnings, 1 NOTE (new submission, with the NSSP/Syndromic spelling words

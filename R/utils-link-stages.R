@@ -766,15 +766,31 @@ build_episode_ids <- function(
     function(...) inform_if(verbose, ...)
   )
   if (any(uses_fallback)) {
+    # Count source records, not patient-class rows: a record links only when
+    # another record shares its facility and fallback identifier ----
+    records <- unique(data.frame(
+      src = src_row[uses_fallback],
+      facility = ed_long[[fac_col_str]][uses_fallback],
+      id = ed_long[[fallback_col_str]][uses_fallback]
+    ))
+    group <- paste(records$facility, records$id, sep = "\x1f")
+    sizes <- table(group)
+    linked <- sum(sizes[sizes > 1L])
     inform_if(
       verbose,
       paste0(
-        sum(uses_fallback),
-        " row(s) with a missing `",
+        nrow(records),
+        " source record(s) with a missing `",
         visit_col_str,
-        "` value matched another row via `",
+        "` value had a usable `",
         fallback_col_str,
-        "` and were treated as one episode."
+        "`: ",
+        linked,
+        " record(s) were linked into ",
+        sum(sizes > 1L),
+        " episode(s) and ",
+        nrow(records) - linked,
+        " remained unlinked."
       )
     )
   }
@@ -823,9 +839,14 @@ build_episode_ids <- function(
       sep = "\x1f"
     )
   }
-  n_keys <- tapply(key, episode_id_vec, \(x) length(unique(x)))
-  clash <- n_keys[episode_id_vec] > 1L
-  if (any(clash)) {
+  # Repeat until no id is shared: a suffixed id can itself equal another
+  # visit's id ----
+  repeat {
+    n_keys <- tapply(key, episode_id_vec, \(x) length(unique(x)))
+    clash <- n_keys[episode_id_vec] > 1L
+    if (!any(clash)) {
+      break
+    }
     episode_id_vec[clash] <- paste(
       episode_id_vec[clash],
       match(key[clash], unique(key[clash])),

@@ -178,3 +178,45 @@ test_that("fatal linkage uses source codes and long output preserves disagreemen
     c(ed$DischargeDisposition, ip$DischargeDisposition)
   )
 })
+
+test_that("an exactly named column is used when two names clean to the same name", {
+  visits <- data.frame(
+    C_Death = "No",
+    DispositionCategory = "ADMIT",
+    DischargeDisposition = "20",
+    Discharge_Disposition = "Home"
+  )
+  for (data in list(visits, visits[c(1, 2, 4, 3)])) {
+    for (clean in c(TRUE, FALSE)) {
+      home <- reconcile_fatal_dispositions(
+        data,
+        discharge_col = Discharge_Disposition,
+        clean_names = clean,
+        verbose = FALSE
+      )
+      expect_equal(home[[1]], "No")
+      expect_equal(home[[2]], "ADMIT")
+      fatal <- reconcile_fatal_dispositions(
+        data,
+        discharge_col = "DischargeDisposition",
+        clean_names = clean,
+        verbose = FALSE
+      )
+      expect_equal(fatal[[1]], "Yes")
+      expect_equal(fatal[[2]], "DECEASED")
+    }
+  }
+})
+
+test_that("a column name matching two inputs only after cleaning aborts", {
+  visits <- data.frame(
+    C_Death = "No",
+    DispositionCategory = "ADMIT",
+    DischargeDisposition = "20",
+    Discharge_Disposition = "Home"
+  )
+  expect_error(
+    reconcile_fatal_dispositions(visits, discharge_col = discharge_disposition),
+    "more than one column"
+  )
+})
