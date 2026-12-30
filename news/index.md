@@ -15,6 +15,15 @@ sysPrep is not yet on CRAN.
   affirmative. A `DECEASED` category or a recognized fatal discharge
   value also sets the flag. Both functions preserve recognized fatal
   discharge values.
+- **Bug fix:**
+  [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md)
+  uses the column named exactly as in the data when two names clean to
+  the same snake_case name, and aborts if only the cleaned name matches
+  both. Before, it could read the other column.
+- **Bug fix:** the `fallback_visit_col` message counts source records
+  and linked episodes. Before, it counted patient-class rows and
+  reported records as matched even when nothing else shared their
+  identifier.
 - **Bug fix:** death flag handling now supports logical flags, factors
   with missing affirmative levels and whitespace around 0/1 codes.
 - **Bug fix:**
@@ -30,7 +39,9 @@ sysPrep is not yet on CRAN.
 - **Bug fix:** two visits whose facility and visit keys join to the same
   `.episode_id` text (for example `St_Mary` + `1_2` and `St` +
   `Mary_1_2`) are no longer merged into one episode. Only a colliding id
-  gets a numeric suffix; every other `.episode_id` is unchanged.
+  gets a numeric suffix; every other `.episode_id` is unchanged. A
+  suffixed id that equals another visit’s id is suffixed again, so the
+  two are not merged.
 - **Bug fix:** with `follow_severity`, an episode whose death is named
   only by `C_Death` on one record now takes its companion fields (for
   example `Discharge_Disposition`) from that record, so they no longer

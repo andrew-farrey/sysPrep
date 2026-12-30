@@ -398,6 +398,11 @@ the inpatient pull when both supply one. If neither supplies one, the
 value becomes <code>DECEASED</code>. This takes precedence over merge overrides.
 Only fields present are updated. For individual visits without linkage,
 <code><a href="reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code> applies the same rule row by row.</p>
+<p>Preferring the inpatient value between two fatal values is this package's
+choice, not an ESSENCE rule. <code>return_format = "long"</code> keeps the original
+values for investigation. ESSENCE reports <code>C_Death</code> as a character field
+containing <code>"Yes"</code> or <code>"No"</code>; 0/1 and logical values are accepted for
+previously transformed data.</p>
 </div>
 
 <div class="section">
@@ -411,7 +416,9 @@ other row's informative value unless the accumulated text (<code>"; "</code>-
 separated) already contains it as whole words or whole codes, so
 complaint text or a diagnosis or SNOMED code present in one record but
 not the other is kept (<code>"fall"</code> is not found in <code>"waterfall"</code>, nor
-<code>"R10.9"</code> in <code>"R10.90"</code>).</p></dd>
+<code>"R10.9"</code> in <code>"R10.90"</code>). The exception is <code>Discharge_Disposition</code> in a
+fatal episode, which keeps one fatal value (see "Deaths and the
+disposition").</p></dd>
 
 <dt><code>"union_delimited"</code></dt>
 <dd><p>Splits each row's value on <code>merge_delimiter</code>,
@@ -428,7 +435,8 @@ separately, rejoins.</p></dd>
 
 <dt><code>"prefer_yes"</code></dt>
 <dd><p>If any row's value is affirmative (case-insensitive
-<code>"Yes"</code>, or <code>1</code>/<code>"1"</code> for 0/1-coded flag columns), the merged value is
+<code>"Yes"</code>, <code>TRUE</code>, or <code>1</code>/<code>"1"</code> for 0/1-coded flag columns),
+the merged value is
 that row's affirmative value. Otherwise falls back to the primary
 row's value.</p></dd>
 

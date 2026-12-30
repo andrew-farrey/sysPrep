@@ -38,13 +38,17 @@
 <ul><li>
 <strong>New function:</strong> <code><a href="../reference/reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code> corrects working or missing disposition values when <code>C_Death</code> is affirmative. A <code>DECEASED</code> category or a recognized fatal discharge value also sets the flag. Both functions preserve recognized fatal discharge values.</li>
 <li>
+<strong>Bug fix:</strong> <code><a href="../reference/reconcile_fatal_dispositions.html">reconcile_fatal_dispositions()</a></code> uses the column named exactly as in the data when two names clean to the same snake_case name, and aborts if only the cleaned name matches both. Before, it could read the other column.</li>
+<li>
+<strong>Bug fix:</strong> the <code>fallback_visit_col</code> message counts source records and linked episodes. Before, it counted patient-class rows and reported records as matched even when nothing else shared their identifier.</li>
+<li>
 <strong>Bug fix:</strong> death flag handling now supports logical flags, factors with missing affirmative levels and whitespace around 0/1 codes.</li>
 <li>
 <strong>Bug fix:</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> accepts a zero-row <code>ed_data</code> data frame and returns the inpatient visits as direct admits, instead of failing with “replacement has 1 row, data has 0”.</li>
 <li>
 <strong>Bug fix:</strong> a blank <code>C_Visit_Date_Time</code> (or one that cannot be parsed) on one record no longer reverses <code>.patient_class_sequence</code>. <code>Date</code> + <code>Time</code> now times any row that <code>C_Patient_Class_MDT_Updates</code> and <code>C_Visit_Date_Time</code> could not, row by row, rather than only when <code>C_Visit_Date_Time</code> is absent from the data.</li>
 <li>
-<strong>Bug fix:</strong> two visits whose facility and visit keys join to the same <code>.episode_id</code> text (for example <code>St_Mary</code> + <code>1_2</code> and <code>St</code> + <code>Mary_1_2</code>) are no longer merged into one episode. Only a colliding id gets a numeric suffix; every other <code>.episode_id</code> is unchanged.</li>
+<strong>Bug fix:</strong> two visits whose facility and visit keys join to the same <code>.episode_id</code> text (for example <code>St_Mary</code> + <code>1_2</code> and <code>St</code> + <code>Mary_1_2</code>) are no longer merged into one episode. Only a colliding id gets a numeric suffix; every other <code>.episode_id</code> is unchanged. A suffixed id that equals another visit’s id is suffixed again, so the two are not merged.</li>
 <li>
 <strong>Bug fix:</strong> with <code>follow_severity</code>, an episode whose death is named only by <code>C_Death</code> on one record now takes its companion fields (for example <code>Discharge_Disposition</code>) from that record, so they no longer read “Home” beside <code>DispositionCategory = "DECEASED"</code>. A record whose <code>DispositionCategory</code> is already <code>DECEASED</code> still takes precedence.</li>
 <li>

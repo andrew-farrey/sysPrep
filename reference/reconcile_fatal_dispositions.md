@@ -51,7 +51,17 @@ Each row is evaluated independently. A corrected `C_Death` is `"Yes"`
 for text, `1` for a numeric flag, `"1"` for text coded 0/1, or `TRUE`
 for a logical flag. Rows without evidence of death are left alone.
 Corrected fields become character if needed. Raw ESSENCE names
-(including `Discharge_Disposition`) and snake_case names are accepted.
+(including `Discharge_Disposition`) and snake_case names are accepted. A
+column named exactly as in `data` is always the one used. If no name
+matches exactly and more than one matches after cleaning (for example
+`DischargeDisposition` beside `Discharge_Disposition` when you ask for
+`discharge_disposition`), the function aborts.
+
+All three columns are required. ESSENCE reports `C_Death` as a character
+field containing `"Yes"` or `"No"`; numeric and character 0/1 indicators
+and logical values are also accepted for previously transformed data.
+The rule reconciles evidence recorded in ESSENCE. It has not been
+validated against mortality records.
 
 ## See also
 
