@@ -79,6 +79,10 @@ data sources.
 
 ``` r
 
+# Released version
+install.packages("sysPrep")
+
+# Current GitHub version, which can be ahead of CRAN
 remotes::install_github("andrew-farrey/sysPrep")
 ```
 

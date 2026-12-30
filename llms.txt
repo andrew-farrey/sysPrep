@@ -2,6 +2,15 @@
 
 ## Installation
 
+Install the released version from CRAN:
+
+``` r
+
+install.packages("sysPrep")
+```
+
+GitHub can be ahead of CRAN. To install the current GitHub version:
+
 ``` r
 
 # install.packages("remotes")

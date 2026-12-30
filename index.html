@@ -64,7 +64,11 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
+<p>Install the released version from CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"sysPrep"</span><span class="op">)</span></span></code></pre></div>
+<p>GitHub can be ahead of CRAN. To install the current GitHub version:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("remotes")</span></span>
 <span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"andrew-farrey/sysPrep"</span><span class="op">)</span></span></code></pre></div>
 </div>
@@ -151,7 +155,7 @@
 <div class="section level2">
 <h2 id="quick-start">Quick Start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/andrew-farrey/sysPrep" class="external-link">sysPrep</a></span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># Inspect raw data quality before preprocessing</span></span>
@@ -173,7 +177,7 @@
 <span><span class="co"># Check for facility-level anomalies</span></span>
 <span><span class="va">clean</span> <span class="op">|&gt;</span> <span class="fu"><a href="reference/review_facility_ed_visits.html">review_facility_ed_visits</a></span><span class="op">(</span>method <span class="op">=</span> <span class="st">"both"</span>, date_col <span class="op">=</span> <span class="va">Date</span><span class="op">)</span></span></code></pre></div>
 <p>For encounter linkage with a separate inpatient pull (<code><a href="reference/link_encounters.html">link_encounters()</a></code> is the package’s most complex function and should be considered experimental, even though it is in active use in Kentucky; the per-column reconciliation of every field is the newest part, and <code><a href="reference/link_encounters.html">?link_encounters</a></code> lists which fields have been used in production):</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Deduplicate both pulls (essence_ed_raw and essence_inp_raw are the</span></span>
 <span><span class="co"># package's paired example pulls: HasBeenE = 1 and HasBeenAdmitted = 1)</span></span>
 <span><span class="va">ed_clean</span> <span class="op">&lt;-</span> <span class="va">essence_ed_raw</span> <span class="op">|&gt;</span></span>
@@ -189,7 +193,7 @@
 <span><span class="va">episodes</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu">dplyr</span><span class="fu">::</span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">.patient_class_sequence</span>, sort <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span></code></pre></div>
 <p>For comparing residential vs. treating geography side by side, both geography functions write to new columns by default, so chaining them adds <code>region_hybrid</code> and <code>region_facility</code> without disturbing <code>region</code> itself (built fresh here rather than reusing <code>clean</code> above, since <code>clean</code> already ran <code><a href="reference/assign_treating_geography.html">assign_treating_geography()</a></code> once as step 3 of its own pipeline):</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">geo_all</span> <span class="op">&lt;-</span> <span class="va">essence_raw</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/dedupe.html">dedupe</a></span><span class="op">(</span>order_by <span class="op">=</span> <span class="va">Arrived_Date_Time</span>, keep <span class="op">=</span> <span class="st">"last"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="reference/filter_care_setting.html">filter_care_setting</a></span><span class="op">(</span></span>
@@ -247,7 +251,7 @@
 <h2 id="citation">Citation<a class="anchor" aria-label="anchor" href="#citation"></a>
 </h2>
 <p>If you use <code>sysPrep</code> in published work, please cite the package directly:</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/citation.html" class="external-link">citation</a></span><span class="op">(</span><span class="st">"sysPrep"</span><span class="op">)</span></span></code></pre></div>
 <p>Each release is archived on Zenodo. The DOI <a href="https://doi.org/10.5281/zenodo.23603551" class="external-link">10.5281/zenodo.23603551</a> always resolves to the latest version; the page it opens lists the DOI of every individual version, which you can cite to pin the exact release you used. Citation metadata is also available in <a href="https://github.com/andrew-farrey/sysPrep/blob/master/CITATION.cff" class="external-link"><code>CITATION.cff</code></a>.</p>
 </div>
@@ -316,6 +320,7 @@
 <div class="dev-status">
 <h2 data-toc-skip>Dev status</h2>
 <ul class="list-unstyled">
+<li><a href="https://CRAN.R-project.org/package=sysPrep" class="external-link"><img src="https://www.r-pkg.org/badges/version/sysPrep" alt="CRAN status"></a></li>
 <li><a href="https://github.com/andrew-farrey/sysPrep/actions/workflows/R-CMD-check.yaml" class="external-link"><img src="https://github.com/andrew-farrey/sysPrep/actions/workflows/R-CMD-check.yaml/badge.svg" alt="R-CMD-check"></a></li>
 <li><a href="https://app.codecov.io/gh/andrew-farrey/sysPrep?branch=master" class="external-link"><img src="https://codecov.io/gh/andrew-farrey/sysPrep/branch/master/graph/badge.svg" alt="Codecov test coverage"></a></li>
 <li><a href="https://lifecycle.r-lib.org/articles/stages.html#experimental" class="external-link"><img src="https://img.shields.io/badge/lifecycle-experimental-orange.svg" alt="Lifecycle: experimental"></a></li>
