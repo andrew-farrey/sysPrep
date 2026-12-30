@@ -1,107 +1,52 @@
-## Version 0.2.2 (GitHub release only)
-
-Version 0.2.2 is in preparation for GitHub. The 0.2.1 submission below
-remains separate. Local checks on 2026-12-30 (Windows 11, R 4.6.1)
-include the column resolution, fallback message, and episode ID fixes.
-
-* `R CMD check --as-cran` (`devtools::check(cran = TRUE)`): 0 errors,
-  0 warnings, 0 notes. The new-submission NOTE listed below did not appear in
-  this local run, which does not reach CRAN's incoming feasibility check.
-* 442 test blocks (1,392 expectations), 0 failures; 100% line coverage
-  (`covr::package_coverage()`).
-* URL checks passed. Spelling and lintr passed in a clean copy of the
-  package sources. Air and jarl passed for the changed R files.
-* The pkgdown home page and reference pages built successfully.
-
-Remote checks on `956e8dc` (2026-12-30), the final 0.2.2 package sources:
-
-* win-builder, R 4.6.2 (release), Windows Server 2022: 0 errors, 0 warnings,
-  1 NOTE ("Days since last update: 1"; CRAN published 0.2.1 on 2026-12-29).
-  Tests: 1,392 passes, 0 failures.
-* R-hub (`rhub.yaml`): linux, windows, macos-arm64, ubuntu-release,
-  ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu all passed.
-  Intel `macos` (R-devel) was not requested after earlier runner failures.
-* GitHub Actions: R-CMD-check, test-coverage, lint, pkgdown, and CodeQL all
-  passed (the macOS job on a rerun, after no runner was assigned).
-
 ## Submission
 
-This is a new submission of sysPrep 0.2.1 (the package is not yet on CRAN).
-Version 0.1.0 was released only on GitHub and archived on Zenodo
-(<https://doi.org/10.5281/zenodo.23603551>). Version 0.2.0 was tagged on GitHub
-but never released or submitted; 0.2.1 supersedes it. Both follow a substantial
-refactoring and independent review of 0.1.0 (see `NEWS.md`).
+This is an update from 0.2.1 to 0.2.2. It follows 0.2.1 (published
+2026-12-29) closely to correct an error in how deaths were recorded. In 0.2.1,
+`link_encounters()` applied its death rule only to records that had more than
+one patient-class row. An emergency department visit flagged as a death
+(`C_Death = "Yes"`) with no linked counterpart kept a non-death disposition,
+which can lead to deaths being undercounted. We would rather correct this now,
+while few users depend on 0.2.1.
+
+The update also adds `reconcile_fatal_dispositions()`, which applies the same
+rule to individual visits, and fixes other edge cases (see `NEWS.md`). One
+other change in behavior: a `merge_fields` name that matches no merged column
+is now an error.
+
+No published references describe the methods, so none were added to
+`Description`.
 
 ## R CMD check results
 
 0 errors | 0 warnings | 1 note
 
-* This is a new submission (the only NOTE, from "checking CRAN incoming
-  feasibility").
-* win-builder has in earlier runs also listed "Possibly misspelled words in
-  DESCRIPTION: NSSP, Syndromic, syndromic". These are correct: NSSP is the
-  National Syndromic Surveillance Program (a proper-noun program name) and
-  "syndromic" is a standard epidemiological term, not a typo.
+* "Days since last update": see above.
+* Words that may be flagged as misspelled in DESCRIPTION (NSSP, Syndromic,
+  syndromic) are correct: NSSP is the National Syndromic Surveillance Program,
+  and "syndromic" is a standard epidemiological term.
 
 ## Test environments
 
-* local Windows 11, R 4.6.1 (ucrt), x86_64-w64-mingw32:
-  `R CMD check --as-cran` on the 0.2.1 sources, 0 errors, 0 warnings,
-  1 NOTE (new submission); 420 test blocks (1,273 expectations), 100% line
-  coverage
-* GitHub Actions (`.github/workflows/R-CMD-check.yaml`, every push):
-  ubuntu-latest (release, devel, oldrel-1), macOS-latest (release),
-  windows-latest (release); green on `31765d1`
-* win-builder (R-release, R 4.6.2 (2026-10-29 ucrt), Windows Server 2022):
-  checked 2026-12-01 on 0.2.1 (`31765d1`), 1 NOTE (new submission; the spelling false
-  positives described above); examples, tests, vignettes and both manuals
-  OK (<https://win-builder.r-project.org/pz4HxFl04D5B/>)
-* R-hub (`rhub::rhub_check()`, `.github/workflows/rhub.yaml`), 12 platforms
-  (linux, windows, macos, macos-arm64, ubuntu-release, ubuntu-next,
-  ubuntu-clang, gcc16, atlas, nold, m1-san, vnu): all 12 passed on 0.2.1
-  (run of 2026-11-30 on commit `31765d1`, which adds the copyright holders;
-  the earlier 2026-11-18 run on the version-bump commit also passed all 12).
-  The R-hub `nosuggests` platform (a container with none of the `Suggests`
-  packages installed) is deliberately not run: it fails every time at
-  "re-building of vignette outputs" ("there is no package called
-  'rmarkdown'"), because the vignette builder (`knitr`, `rmarkdown`) is in
-  `Suggests` as usual for a package with vignettes. In earlier runs on
-  0.1.0.9000 (2026-10-27, 2026-10-30, 2026-11-05) that was its only failure;
-  examples and tests passed with no `Suggests` installed.
+* local Windows 11, R 4.6.1 (ucrt): `R CMD check --as-cran`, 0 errors,
+  0 warnings, 0 notes; 442 test blocks (1,392 expectations), 100% line
+  coverage.
+* win-builder, R 4.6.2 (release), Windows Server 2022 (2026-12-30): 1 NOTE
+  ("Days since last update").
+* R-hub: linux, windows, macos-arm64, ubuntu-release, ubuntu-next,
+  ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu all passed (2026-12-30).
+* GitHub Actions: ubuntu (release, devel, oldrel-1), macOS (release), and
+  Windows (release) passed.
+
+The win-builder and R-hub runs used commit `956e8dc`. Later changes are to
+documentation, citation metadata, and release notes only; package code and
+tests are unchanged.
 
 ## Downstream dependencies
 
-None (new package).
+None.
 
 ## Notes for CRAN reviewers
 
-This package formalizes preprocessing methods developed through applied
-syndromic surveillance research using the NSSP ESSENCE API. All example
-data are fully synthetic with no real patient, facility, or geographic
-identifiers. The package does not connect to any external API directly;
-it operates on data frames returned by the ESSENCE API (accessible via
-the separate `Rnssp` package). The package is designed for ESSENCE
-`dataDetails` pulls from the `va_er` (Patient Location, Full Details) and
-`va_hosp` (Facility Location, Full Details) data sources, which it was
-developed and tested against.
-
-`link_encounters()` is documented as experimental: it is in active use for
-state surveillance, and the rules that reconcile the two records of one
-encounter are still being refined against real ESSENCE pulls. Its help page
-lists which fields a production pipeline already pulls and links, which were
-exercised on real pulls only in exploratory work, and which are tested on
-synthetic data only; no formal validation is claimed. The rule for each
-field is taken from the NSSP ESSENCE data dictionary and kept in
-`data-raw/merge_field_classification.csv` (not part of the built package),
-from which the internal table `R/sysdata.rda` is generated by
-`data-raw/merge_field_table.R`.
-
-`Authors@R` lists the U.S. Centers for Disease Control and Prevention as
-funder (`role = "fnd"`); the funding statement is also in the README and in
-`?sysPrep`.
-
-Copyright is held by the author and by the University of Kentucky (`cph` in
-`Authors@R`, both named in `LICENSE`). `inst/COPYRIGHTS`, referenced by the
-`Copyright` field, states the split: the author holds the work through version
-0.1.0, and the University of Kentucky holds all subsequent work. Both license
-the package under MIT.
+All example data are fully synthetic. The package does not connect to any
+external service. `link_encounters()` is documented as experimental, and no
+formal validation of the methods is claimed.

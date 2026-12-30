@@ -3,7 +3,6 @@
 This release adds visit-level fatal disposition reconciliation and fixes
 edge cases in `link_encounters()`. Read the `merge_fields` and death-rule
 entries before upgrading a pipeline.
-Version 0.2.1 is on CRAN; 0.2.2 is a GitHub release.
 
 * **New function:** `reconcile_fatal_dispositions()` corrects working or
   missing disposition values when `C_Death` is affirmative. A `DECEASED`
