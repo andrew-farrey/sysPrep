@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">sysPrep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -32,6 +32,14 @@
       <small>Source: <a href="https://github.com/andrew-farrey/sysPrep/blob/master/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="0.2.3" id="sysprep-023">sysPrep 0.2.3<a class="anchor" aria-label="anchor" href="#sysprep-023"></a></h2>
+<ul><li>
+<strong>Bug fix:</strong> every exported function now reads the column named exactly as requested when two names clean to the same snake_case name (for example <code>VisitID</code> and <code>visit_id</code>), and aborts when neither matches exactly. Before, whichever came first was used, which could merge distinct visits or, in <code><a href="../reference/link_encounters.html">link_encounters()</a></code>, miss a death recorded in <code>C_Death</code>. <code>DischargeDisposition</code> beside <code>Discharge_Disposition</code> is unaffected.</li>
+<li>
+<strong>Bug fix:</strong> <code><a href="../reference/link_encounters.html">link_encounters()</a></code> aborts when <code>HasBeenE</code> in <code>inpatient_admission_data</code> is missing or not 0/1. Before, such a row was kept or silently dropped depending on the other rows.</li>
+<li>Death detection for single-row episodes no longer groups by episode, which is faster on large pulls. Results are unchanged.</li>
+</ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.2" id="sysprep-022">sysPrep 0.2.2<a class="anchor" aria-label="anchor" href="#sysprep-022"></a></h2>
 <p>This release adds visit-level fatal disposition reconciliation and fixes edge cases in <code><a href="../reference/link_encounters.html">link_encounters()</a></code>. Read the <code>merge_fields</code> and death-rule entries before upgrading a pipeline.</p>

@@ -38,13 +38,14 @@ link_encounters(
   Required. A deduplicated data frame of inpatient visits queried with
   `HasBeenAdmitted = 1` or `HasBeenI = 1`. Rows with `HasBeenE = 1` are
   automatically removed to prevent duplicate rows for the same
-  underlying record. It must contain the same linking columns as
-  `ed_data` (`facility_col`, `visit_col`, and `fallback_visit_col` if
-  used), or `link_encounters()` aborts. `link_encounters()` also aborts
-  if this is `NULL`; see Details. It must carry the same `HasBeen_` flag
-  columns as `ed_data`, or `link_encounters()` aborts; see "Required
-  fields". Each pull should hold one record per visit; the function
-  reports episodes that still hold several records from the same pull.
+  underlying record; a missing or non-0/1 `HasBeenE` aborts. It must
+  contain the same linking columns as `ed_data` (`facility_col`,
+  `visit_col`, and `fallback_visit_col` if used), or `link_encounters()`
+  aborts. `link_encounters()` also aborts if this is `NULL`; see
+  Details. It must carry the same `HasBeen_` flag columns as `ed_data`,
+  or `link_encounters()` aborts; see "Required fields". Each pull should
+  hold one record per visit; the function reports episodes that still
+  hold several records from the same pull.
 
 - facility_col:
 

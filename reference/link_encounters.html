@@ -17,7 +17,7 @@ so information present on only one source row isn't discarded."><meta property="
 
     <a class="navbar-brand me-2" href="../index.html">sysPrep</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.2</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.3</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -83,7 +83,8 @@ so information present on only one source row isn't discarded.</p>
 <dd><p>Required. A deduplicated data frame of
 inpatient visits queried with <code>HasBeenAdmitted = 1</code> or <code>HasBeenI = 1</code>.
 Rows with <code>HasBeenE = 1</code> are automatically removed to prevent duplicate
-rows for the same underlying record. It must contain the same linking
+rows for the same underlying record; a missing or non-0/1 <code>HasBeenE</code>
+aborts. It must contain the same linking
 columns as <code>ed_data</code> (<code>facility_col</code>, <code>visit_col</code>, and
 <code>fallback_visit_col</code> if used), or <code>link_encounters()</code> aborts.
 <code>link_encounters()</code> also aborts if this is <code>NULL</code>; see Details. It must

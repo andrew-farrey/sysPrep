@@ -59,6 +59,8 @@ merge_follow_severity(values, patient_classes, primary_value, severity_row)
 
 episode_died_flag(rows, disposition_cols)
 
+row_died_flag(rows, disposition_cols)
+
 mark_episode_deaths(
   result,
   reference = result,

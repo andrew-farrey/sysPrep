@@ -39,6 +39,8 @@ as_string_or_null(col_sym)
 
 clean_names_safe(data)
 
+clean_input_names(data, cols, call = rlang::caller_env())
+
 input_name_map(original_names, cleaned_names)
 
 restore_input_names(result, name_map)
@@ -50,7 +52,8 @@ finish_names(result, clean_names, name_map)
 
 - data:
 
-  A data frame, normally already passed through `clean_names_safe()`.
+  A data frame. `resolve_col()` and its variants expect one already
+  passed through `clean_names_safe()`.
 
 - col_sym:
 
@@ -86,6 +89,12 @@ finish_names(result, clean_names, name_map)
 - arg:
 
   The argument's name, used in the error message.
+
+- cols:
+
+  Column names the calling function reads, as requested (before
+  cleaning). `NULL` entries are ignored by
+  [`c()`](https://rdrr.io/r/base/c.html).
 
 - original_names, cleaned_names:
 
@@ -176,3 +185,9 @@ map, leaving the columns the function itself added (`.index_encounter`,
 `region_hybrid`, ...) as they are; and `finish_names()` is the single
 exit that applies whichever of `clean_names_safe()` or the restore the
 caller asked for.
+
+`clean_input_names()` is the entry-point form of `clean_names_safe()`.
+Cleaning two look-alike names (`VisitID` and `visit_id`) renames the
+second with a `_2` suffix, so a later lookup would silently read the
+first. For each column a function reads, the column named exactly as
+requested keeps the plain name; when none matches exactly, it aborts.

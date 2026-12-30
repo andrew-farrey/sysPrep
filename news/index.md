@@ -1,5 +1,23 @@
 # Changelog
 
+## sysPrep 0.2.3
+
+- **Bug fix:** every exported function now reads the column named
+  exactly as requested when two names clean to the same snake_case name
+  (for example `VisitID` and `visit_id`), and aborts when neither
+  matches exactly. Before, whichever came first was used, which could
+  merge distinct visits or, in
+  [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md),
+  miss a death recorded in `C_Death`. `DischargeDisposition` beside
+  `Discharge_Disposition` is unaffected.
+- **Bug fix:**
+  [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
+  aborts when `HasBeenE` in `inpatient_admission_data` is missing or not
+  0/1. Before, such a row was kept or silently dropped depending on the
+  other rows.
+- Death detection for single-row episodes no longer groups by episode,
+  which is faster on large pulls. Results are unchanged.
+
 ## sysPrep 0.2.2
 
 This release adds visit-level fatal disposition reconciliation and fixes
