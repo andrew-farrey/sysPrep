@@ -1,6 +1,7 @@
 # sysPrep <img src="man/figures/logo.png" align="right" height="138" alt="sysPrep logo" />
 
 <!-- badges: start -->
+[![CRAN status](https://www.r-pkg.org/badges/version/sysPrep)](https://CRAN.R-project.org/package=sysPrep)
 [![R-CMD-check](https://github.com/andrew-farrey/sysPrep/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/andrew-farrey/sysPrep/actions/workflows/R-CMD-check.yaml)
 [![Codecov test coverage](https://codecov.io/gh/andrew-farrey/sysPrep/branch/master/graph/badge.svg)](https://app.codecov.io/gh/andrew-farrey/sysPrep?branch=master)
 [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
@@ -8,6 +9,14 @@
 <!-- badges: end -->
 
 ## Installation
+
+Install the released version from CRAN:
+
+```r
+install.packages("sysPrep")
+```
+
+GitHub can be ahead of CRAN. To install the current GitHub version:
 
 ```r
 # install.packages("remotes")
