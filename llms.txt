@@ -237,7 +237,7 @@ please visit [CDC.gov](https://www.cdc.gov/).
 
 Claude Code (Anthropic) and Codex (OpenAI) assisted with code, tests,
 documentation and code review in this package. No real patient or
-surveillance data was provided to these tools. The author made the
+surveillance data was shared with these tools. The author made the
 design and methodological decisions, reviewed and validated the
 AI-assisted work, and is responsible for the package. AI tools are not
 authors.
