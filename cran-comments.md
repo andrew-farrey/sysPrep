@@ -18,11 +18,11 @@ Remote checks on the 0.2.2 sources with the reconciliation changes (`3df14f3`):
 * win-builder (2026-12-27), R 4.6.2 (release), Windows Server 2022: 0 errors,
   0 warnings, 1 NOTE (new submission, with the NSSP/Syndromic spelling words
   explained below). Tests: 1,366 passes, 0 failures.
-* R-hub (`rhub.yaml`): linux, windows, ubuntu-release, ubuntu-next,
-  ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu passed. Neither `macos`
-  (R-devel) job produced a check result: the macos-arm64 job was never
-  acquired by a hosted runner, and the Intel runner lost communication with
-  the server.
+* R-hub (`rhub.yaml`): linux, windows, macos-arm64, ubuntu-release,
+  ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu passed.
+  macos-arm64 passed on a rerun (2026-12-29) after GitHub did not assign a
+  runner on earlier attempts. The Intel `macos` (R-devel) job produced no
+  check result: its runner lost communication with the server.
 * GitHub Actions: R-CMD-check, test-coverage, lint, pkgdown, and CodeQL all
   passed.
 
