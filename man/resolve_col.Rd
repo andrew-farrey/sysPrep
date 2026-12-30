@@ -9,6 +9,7 @@
 \alias{capture_col_sym}
 \alias{as_string_or_null}
 \alias{clean_names_safe}
+\alias{clean_input_names}
 \alias{input_name_map}
 \alias{restore_input_names}
 \alias{finish_names}
@@ -40,6 +41,8 @@ as_string_or_null(col_sym)
 
 clean_names_safe(data)
 
+clean_input_names(data, cols, call = rlang::caller_env())
+
 input_name_map(original_names, cleaned_names)
 
 restore_input_names(result, name_map)
@@ -47,8 +50,8 @@ restore_input_names(result, name_map)
 finish_names(result, clean_names, name_map)
 }
 \arguments{
-\item{data}{A data frame, normally already passed through
-\code{clean_names_safe()}.}
+\item{data}{A data frame. \code{resolve_col()} and its variants expect one
+already passed through \code{clean_names_safe()}.}
 
 \item{col_sym}{A symbol naming a column, in raw ESSENCE or snake_case form.
 For \code{as_string_or_null()}, a symbol returned by \code{resolve_col_optional()},
@@ -69,6 +72,9 @@ or \code{NULL} when it was not supplied.}
 column argument.}
 
 \item{arg}{The argument's name, used in the error message.}
+
+\item{cols}{Column names the calling function reads, as requested (before
+cleaning). \code{NULL} entries are ignored by \code{c()}.}
 
 \item{original_names, cleaned_names}{The column names of the input before
 and after \code{clean_names_safe()}, in the same order.}
@@ -149,5 +155,11 @@ columns back through that map, leaving the columns the function itself
 added (\code{.index_encounter}, \code{region_hybrid}, ...) as they are; and
 \code{finish_names()} is the single exit that applies whichever of
 \code{clean_names_safe()} or the restore the caller asked for.
+
+\code{clean_input_names()} is the entry-point form of \code{clean_names_safe()}.
+Cleaning two look-alike names (\code{VisitID} and \code{visit_id}) renames the second
+with a \verb{_2} suffix, so a later lookup would silently read the first. For
+each column a function reads, the column named exactly as requested keeps
+the plain name; when none matches exactly, it aborts.
 }
 \keyword{internal}

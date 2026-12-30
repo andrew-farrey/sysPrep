@@ -199,7 +199,18 @@ classify_duplicates <- function(
   return_format <- rlang::arg_match(return_format)
 
   # Normalize names upfront and resolve the columns ----
-  data_clean <- clean_names_safe(data)
+  data_clean <- clean_input_names(
+    data,
+    c(
+      facility_names(facility_col_sym),
+      rlang::as_string(rlang::ensym(visit_col)),
+      "C_BioSense_ID",
+      "c_biosense_id",
+      "Date",
+      "C_Unique_Patient_ID",
+      "C_Patient_Class"
+    )
+  )
   fac_col_str <- resolve_facility_col_str(
     data_clean,
     facility_col_sym,

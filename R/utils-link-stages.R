@@ -480,6 +480,16 @@ bind_direct_admits <- function(
   )
   if (!is.null(ip_hbe_col)) {
     ip_hbe_str <- rlang::as_string(ip_hbe_col)
+    n_bad <- sum(!inpatient_admission_data[[ip_hbe_str]] %in% c(0, 1))
+    if (n_bad > 0L) {
+      cli::cli_abort(
+        c(
+          "`HasBeenE` in `inpatient_admission_data` must be 0 or 1.",
+          "x" = "{n_bad} row(s) are missing or hold another value."
+        ),
+        call = call
+      )
+    }
     n_ed_rows <- sum(
       inpatient_admission_data[[ip_hbe_str]] == 1L,
       na.rm = TRUE
@@ -947,7 +957,8 @@ collapse_episodes <- function(
     "disposition_category",
     severity_col[!is.na(severity_col)]
   )
-  single_row$.episode_died <- episode_died_flag(single_row, disposition_cols)
+  # A single-row episode needs no grouping: the row is the episode ----
+  single_row$.episode_died <- row_died_flag(single_row, disposition_cols)
 
   if (nrow(multi_row) > 0L) {
     multi_row$.episode_died <- episode_died_flag(multi_row, disposition_cols)

@@ -677,11 +677,17 @@ fatal_visit_flag <- function(rows) {
 
 #' @rdname merge_strategies
 episode_died_flag <- function(rows, disposition_cols) {
+  died <- row_died_flag(rows, disposition_cols)
+  as.logical(stats::ave(died, rows[[".episode_id"]], FUN = any))
+}
+
+#' @rdname merge_strategies
+row_died_flag <- function(rows, disposition_cols) {
   died <- fatal_visit_flag(rows)
   for (col in intersect(disposition_cols, names(rows))) {
     died <- died | disposition_severity(rows[[col]]) == 2L
   }
-  as.logical(stats::ave(died, rows[[".episode_id"]], FUN = any))
+  died
 }
 
 #' @rdname merge_strategies

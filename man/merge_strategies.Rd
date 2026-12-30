@@ -15,6 +15,7 @@
 \alias{merge_prefer_severity}
 \alias{merge_follow_severity}
 \alias{episode_died_flag}
+\alias{row_died_flag}
 \alias{mark_episode_deaths}
 \title{Merge strategies for link_encounters()}
 \format{
@@ -72,6 +73,8 @@ merge_prefer_severity(
 merge_follow_severity(values, patient_classes, primary_value, severity_row)
 
 episode_died_flag(rows, disposition_cols)
+
+row_died_flag(rows, disposition_cols)
 
 mark_episode_deaths(
   result,

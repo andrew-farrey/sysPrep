@@ -155,7 +155,15 @@ review_facility_ed_visits <- function(
 
   # Normalize names and resolve the columns ----
   original_names <- names(data)
-  data <- clean_names_safe(data)
+  date_quo <- rlang::enquo(date_col)
+  data <- clean_input_names(
+    data,
+    c(
+      facility_names(facility_col_sym),
+      rlang::as_string(rlang::ensym(facility_type_col)),
+      as_string_or_null(capture_col_sym(date_quo, "date_col"))
+    )
+  )
   name_map <- input_name_map(original_names, names(data))
 
   fac_col_str <- resolve_facility_col_str(
@@ -165,7 +173,7 @@ review_facility_ed_visits <- function(
   )
   type_col_str <- resolve_col_str(data, rlang::ensym(facility_type_col))
 
-  date_info <- resolve_review_date_col(data, rlang::enquo(date_col))
+  date_info <- resolve_review_date_col(data, date_quo)
   use_time_norm <- date_info$use_time_norm
 
   inform_review_defaults(

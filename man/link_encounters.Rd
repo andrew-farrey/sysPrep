@@ -26,7 +26,8 @@ link_encounters(
 \item{inpatient_admission_data}{Required. A deduplicated data frame of
 inpatient visits queried with \code{HasBeenAdmitted = 1} or \code{HasBeenI = 1}.
 Rows with \code{HasBeenE = 1} are automatically removed to prevent duplicate
-rows for the same underlying record. It must contain the same linking
+rows for the same underlying record; a missing or non-0/1 \code{HasBeenE}
+aborts. It must contain the same linking
 columns as \code{ed_data} (\code{facility_col}, \code{visit_col}, and
 \code{fallback_visit_col} if used), or \code{link_encounters()} aborts.
 \code{link_encounters()} also aborts if this is \code{NULL}; see Details. It must

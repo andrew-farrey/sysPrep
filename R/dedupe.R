@@ -165,7 +165,15 @@ dedupe <- function(
 
   # Normalize names upfront ----
   original_names <- names(data)
-  data <- clean_names_safe(data)
+  order_quo <- rlang::enquo(order_by)
+  data <- clean_input_names(
+    data,
+    c(
+      facility_names(facility_col_sym),
+      rlang::as_string(rlang::ensym(visit_col)),
+      as_string_or_null(capture_col_sym(order_quo, "order_by"))
+    )
+  )
   facility_col <- resolve_facility_col(
     data,
     facility_col_sym,
@@ -179,7 +187,7 @@ dedupe <- function(
     data,
     facility_col,
     visit_col,
-    rlang::enquo(order_by),
+    order_quo,
     keep
   )
 

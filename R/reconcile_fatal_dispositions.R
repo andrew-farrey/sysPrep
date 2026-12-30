@@ -53,17 +53,18 @@ reconcile_fatal_dispositions <- function(
   check_flag(clean_names)
   check_flag(verbose)
   original <- names(data)
-  data <- clean_names_safe(data)
+  data <- clean_input_names(
+    data,
+    c(
+      rlang::as_string(rlang::ensym(death_col)),
+      rlang::as_string(rlang::ensym(category_col)),
+      rlang::as_string(rlang::ensym(discharge_col))
+    )
+  )
   name_map <- input_name_map(original, names(data))
-  # Columns are located by the input's own names, before cleaning can rename
-  # one of two look-alike columns ----
-  death <- names(data)[input_col_position(original, rlang::ensym(death_col))]
-  category <- names(data)[
-    input_col_position(original, rlang::ensym(category_col))
-  ]
-  discharge <- names(data)[
-    input_col_position(original, rlang::ensym(discharge_col))
-  ]
+  death <- resolve_col_str(data, rlang::ensym(death_col))
+  category <- resolve_col_str(data, rlang::ensym(category_col))
+  discharge <- resolve_col_str(data, rlang::ensym(discharge_col))
   if (anyDuplicated(c(death, category, discharge)) > 0L) {
     cli::cli_abort("The death and disposition columns must be distinct.")
   }
@@ -80,38 +81,6 @@ reconcile_fatal_dispositions <- function(
     cli::cli_inform(paste("Visits with corrected fatal dispositions:", count))
   }
   finish_names(data, clean_names, name_map)
-}
-
-# The position of a column argument among the input's original names: an exact
-# match first, otherwise each name cleaned on its own, so that janitor's
-# suffixing of duplicates cannot hide an ambiguity
-input_col_position <- function(original, col_sym, call = rlang::caller_env()) {
-  col <- rlang::as_string(col_sym)
-  hit <- which(original == col)
-  if (length(hit) == 0L) {
-    cleaned <- vapply(
-      original,
-      janitor::make_clean_names,
-      character(1),
-      USE.NAMES = FALSE
-    )
-    hit <- which(
-      cleaned == janitor::make_clean_names(col) & !startsWith(original, ".")
-    )
-  }
-  if (length(hit) == 0L) {
-    cli::cli_abort("Column {.val {col}} not found in data.", call = call)
-  }
-  if (length(hit) > 1L) {
-    cli::cli_abort(
-      c(
-        "{.val {col}} matches more than one column: {.val {original[hit]}}.",
-        "i" = "Name the column exactly as it appears in the data."
-      ),
-      call = call
-    )
-  }
-  hit
 }
 
 affirmative_death <- function(x) {

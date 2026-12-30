@@ -88,7 +88,13 @@ summarize_duplicates <- function(
   facility_col_missing <- is.null(facility_col_sym)
 
   # Resolve column names ----
-  data_clean <- clean_names_safe(data)
+  data_clean <- clean_input_names(
+    data,
+    c(
+      facility_names(facility_col_sym),
+      rlang::as_string(rlang::ensym(visit_col))
+    )
+  )
   fac_col_str <- resolve_facility_col_str(
     data_clean,
     facility_col_sym,

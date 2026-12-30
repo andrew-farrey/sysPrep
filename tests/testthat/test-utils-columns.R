@@ -116,3 +116,61 @@ test_that("dedupe() and summarize_duplicates() abort clearly on a non-name facil
     "unquoted column name"
   )
 })
+
+test_that("clean_input_names() gives the exactly named column the plain name", {
+  x <- data.frame(VisitID = "A", visit_id = "X")
+  expect_identical(
+    names(clean_input_names(x, "visit_id")),
+    c("visit_id_2", "visit_id")
+  )
+  expect_identical(
+    names(clean_input_names(x, "VisitID")),
+    c("visit_id", "visit_id_2")
+  )
+  expect_error(clean_input_names(x, "Visit_ID"), "more than one column")
+})
+
+test_that("dedupe() uses the exactly named visit column", {
+  x <- data.frame(Hospital = "1", VisitID = c("A", "B"), visit_id = "X")
+  expect_identical(
+    nrow(dedupe(x, visit_col = visit_id, verbose = FALSE)),
+    1L
+  )
+  expect_error(dedupe(x, verbose = FALSE), "more than one column")
+})
+
+lookalike_pulls <- function() {
+  ed <- data.frame(
+    Hospital = "1",
+    Visit_ID = "A",
+    c_death = "No",
+    C_Death = "Yes",
+    DispositionCategory = "DISCHARGED",
+    HasBeenE = 1,
+    HasBeenAdmitted = 0,
+    C_Visit_Date_Time = "2026-01-01 01:00:00"
+  )
+  inp <- transform(ed, Visit_ID = "Z", HasBeenE = 0, HasBeenAdmitted = 1)
+  list(ed = ed, inp = inp)
+}
+
+test_that("link_encounters() reads C_Death, not a look-alike column", {
+  pulls <- lookalike_pulls()
+  out <- link_encounters(pulls$ed, pulls$inp, verbose = FALSE)
+  expect_identical(out$disposition_category, c("DECEASED", "DECEASED"))
+  names(pulls$ed)[4] <- "CDeath"
+  names(pulls$ed)[3] <- "c death"
+  expect_error(
+    link_encounters(pulls$ed, pulls$inp, verbose = FALSE),
+    "C_Death"
+  )
+})
+
+test_that("link_encounters() rejects a missing HasBeenE in the inpatient pull", {
+  pulls <- lookalike_pulls()
+  pulls$inp$HasBeenE <- NA
+  expect_error(
+    link_encounters(pulls$ed, pulls$inp, verbose = FALSE),
+    "must be 0 or 1"
+  )
+})

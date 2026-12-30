@@ -206,7 +206,15 @@ assign_facility_geography <- function(
 
   # Normalize names ----
   original_names <- names(data)
-  data <- clean_names_safe(data)
+  data <- clean_input_names(
+    data,
+    c(
+      rlang::as_string(rlang::ensym(region_col)),
+      rlang::as_string(rlang::ensym(hospital_region_col)),
+      rlang::as_string(rlang::ensym(zip_col)),
+      rlang::as_string(rlang::ensym(hospital_zip_col))
+    )
+  )
   name_map <- input_name_map(original_names, names(data))
 
   # Resolve source columns gracefully ----

@@ -253,7 +253,14 @@ filter_care_setting <- function(
   # Normalize names upfront, remembering the originals for clean_names =
   # FALSE ----
   original_names <- names(data)
-  data <- clean_names_safe(data)
+  data <- clean_input_names(
+    data,
+    c(
+      rlang::as_string(rlang::ensym(facility_col)),
+      rlang::as_string(rlang::ensym(facility_type_col)),
+      rlang::as_string(rlang::ensym(facility_id_col))
+    )
+  )
   name_map <- input_name_map(original_names, names(data))
 
   fac_col_str <- resolve_col_str(data, rlang::ensym(facility_col))

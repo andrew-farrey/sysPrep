@@ -490,7 +490,8 @@
 #' @param inpatient_admission_data Required. A deduplicated data frame of
 #'   inpatient visits queried with `HasBeenAdmitted = 1` or `HasBeenI = 1`.
 #'   Rows with `HasBeenE = 1` are automatically removed to prevent duplicate
-#'   rows for the same underlying record. It must contain the same linking
+#'   rows for the same underlying record; a missing or non-0/1 `HasBeenE`
+#'   aborts. It must contain the same linking
 #'   columns as `ed_data` (`facility_col`, `visit_col`, and
 #'   `fallback_visit_col` if used), or `link_encounters()` aborts.
 #'   `link_encounters()` also aborts if this is `NULL`; see Details. It must
@@ -625,15 +626,39 @@ link_encounters <- function(
     names(merge_fields) <- janitor::make_clean_names(names(merge_fields))
   }
 
-  # Normalize ed_data and resolve the key columns ----
+  fallback_col_sym_input <- capture_col_sym(
+    rlang::enquo(fallback_visit_col),
+    "fallback_visit_col"
+  )
+
+  # Normalize both pulls and resolve the key columns. Every column read by
+  # name is listed, so a look-alike cannot take its place. The two discharge
+  # disposition spellings are both real ESSENCE fields and are left alone ----
+  read_cols <- c(
+    facility_names(facility_col_sym),
+    rlang::as_string(rlang::ensym(visit_col)),
+    as_string_or_null(fallback_col_sym_input),
+    "C_Death",
+    "DispositionCategory",
+    "HasBeenE",
+    "HasBeenAdmitted",
+    "HasBeenI",
+    "HasBeenO",
+    "C_Patient_Class",
+    "C_Patient_Class_List",
+    "C_Patient_Class_MDT_Updates",
+    "C_Visit_Date_Time"
+  )
   original_names <- names(ed_data)
-  ed_data <- clean_names_safe(ed_data)
+  inpatient_names <- names(inpatient_admission_data)
+  ed_data <- clean_input_names(ed_data, read_cols)
+  inpatient_admission_data <- clean_input_names(
+    inpatient_admission_data,
+    read_cols
+  )
   name_map <- c(
     input_name_map(original_names, names(ed_data)),
-    input_name_map(
-      names(inpatient_admission_data),
-      names(clean_names_safe(inpatient_admission_data))
-    )
+    input_name_map(inpatient_names, names(inpatient_admission_data))
   )
   facility_col <- resolve_facility_col(
     ed_data,
@@ -649,10 +674,7 @@ link_encounters <- function(
   # ever matched via a secondary identifier when the caller explicitly
   # names one; see Details' "Split episodes with a missing visit_col on
   # both sides" section ----
-  fallback_col_sym <- capture_col_sym(
-    rlang::enquo(fallback_visit_col),
-    "fallback_visit_col"
-  )
+  fallback_col_sym <- fallback_col_sym_input
   has_fallback <- !is.null(fallback_col_sym)
   fallback_col_str <- if (has_fallback) {
     resolve_col_str(ed_data, fallback_col_sym)

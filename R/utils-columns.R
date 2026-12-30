@@ -58,8 +58,16 @@
 #' `finish_names()` is the single exit that applies whichever of
 #' `clean_names_safe()` or the restore the caller asked for.
 #'
-#' @param data A data frame, normally already passed through
-#'   `clean_names_safe()`.
+#' `clean_input_names()` is the entry-point form of `clean_names_safe()`.
+#' Cleaning two look-alike names (`VisitID` and `visit_id`) renames the second
+#' with a `_2` suffix, so a later lookup would silently read the first. For
+#' each column a function reads, the column named exactly as requested keeps
+#' the plain name; when none matches exactly, it aborts.
+#'
+#' @param data A data frame. `resolve_col()` and its variants expect one
+#'   already passed through `clean_names_safe()`.
+#' @param cols Column names the calling function reads, as requested (before
+#'   cleaning). `NULL` entries are ignored by `c()`.
 #' @param original_names,cleaned_names The column names of the input before
 #'   and after `clean_names_safe()`, in the same order.
 #' @param name_map The named character vector from `input_name_map()`: values
@@ -214,6 +222,58 @@ clean_names_safe <- function(data) {
     }
   }
   data
+}
+
+#' @rdname resolve_col
+clean_input_names <- function(data, cols, call = rlang::caller_env()) {
+  original <- names(data)
+  data <- clean_names_safe(data)
+  cleaned <- names(data)
+  alone <- vapply(
+    original,
+    janitor::make_clean_names,
+    character(1),
+    USE.NAMES = FALSE
+  )
+  alone[startsWith(original, ".")] <- NA_character_
+  targets <- vapply(
+    cols,
+    janitor::make_clean_names,
+    character(1),
+    USE.NAMES = FALSE
+  )
+  for (i in which(!duplicated(targets))) {
+    hit <- which(alone == targets[i])
+    if (length(hit) < 2L) {
+      next
+    }
+    exact <- which(original == cols[i])
+    if (length(exact) != 1L) {
+      cli::cli_abort(
+        c(
+          "{.val {cols[i]}} matches more than one column: \
+          {.val {original[hit]}}.",
+          "i" = "Keep one of them, or name one exactly {.val {cols[i]}}."
+        ),
+        call = call
+      )
+    }
+    holder <- which(cleaned == targets[i])
+    cleaned[holder] <- cleaned[exact]
+    cleaned[exact] <- targets[i]
+  }
+  names(data) <- cleaned
+  data
+}
+
+# The names a facility column is looked up under: the one supplied, else the
+# defaults resolve_facility_col() tries
+facility_names <- function(facility_col_sym) {
+  if (is.null(facility_col_sym)) {
+    c("Hospital", "HospitalName")
+  } else {
+    rlang::as_string(facility_col_sym)
+  }
 }
 
 #' @rdname resolve_col
