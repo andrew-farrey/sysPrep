@@ -13,18 +13,16 @@ include the column resolution, fallback message, and episode ID fixes.
   package sources. Air and jarl passed for the changed R files.
 * The pkgdown home page and reference pages built successfully.
 
-The following remote checks ran on `3df14f3`, before the 2026-12-30 fixes:
+Remote checks on `956e8dc` (2026-12-30), the final 0.2.2 package sources:
 
-* win-builder (2026-12-27), R 4.6.2 (release), Windows Server 2022: 0 errors,
-  0 warnings, 1 NOTE (new submission, with the NSSP/Syndromic spelling words
-  explained below). Tests: 1,366 passes, 0 failures.
+* win-builder, R 4.6.2 (release), Windows Server 2022: 0 errors, 0 warnings,
+  1 NOTE ("Days since last update: 1"; CRAN published 0.2.1 on 2026-12-29).
+  Tests: 1,392 passes, 0 failures.
 * R-hub (`rhub.yaml`): linux, windows, macos-arm64, ubuntu-release,
-  ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu passed.
-  macos-arm64 passed on a rerun (2026-12-29) after GitHub did not assign a
-  runner on earlier attempts. The Intel `macos` (R-devel) job produced no
-  check result: its runner lost communication with the server.
+  ubuntu-next, ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu all passed.
+  Intel `macos` (R-devel) was not requested after earlier runner failures.
 * GitHub Actions: R-CMD-check, test-coverage, lint, pkgdown, and CodeQL all
-  passed.
+  passed (the macOS job on a rerun, after no runner was assigned).
 
 ## Submission
 
