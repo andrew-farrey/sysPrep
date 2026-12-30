@@ -221,6 +221,14 @@ sources. The contents are those of the author and do not necessarily represent
 the official views of, nor an endorsement by, CDC, HHS, or the U.S.
 government. For more information, please visit [CDC.gov](https://www.cdc.gov/).
 
+## AI Use
+
+Claude Code (Anthropic) and Codex (OpenAI) assisted with code, tests,
+documentation and code review in this package. No real patient or surveillance
+data was provided to these tools. The author made the design and methodological
+decisions, reviewed and validated the AI-assisted work, and is responsible for
+the package. AI tools are not authors.
+
 ## Citation
 
 If you use `sysPrep` in published work, please cite the package directly:
