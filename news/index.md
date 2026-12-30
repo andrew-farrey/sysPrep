@@ -6,7 +6,7 @@ This release adds visit-level fatal disposition reconciliation and fixes
 edge cases in
 [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md).
 Read the `merge_fields` and death-rule entries before upgrading a
-pipeline. Version 0.2.1 is on CRAN; 0.2.2 is a GitHub release.
+pipeline.
 
 - **New function:**
   [`reconcile_fatal_dispositions()`](https://andrew-farrey.github.io/sysPrep/reference/reconcile_fatal_dispositions.md)
