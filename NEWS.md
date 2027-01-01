@@ -6,7 +6,9 @@
   whichever came first was used, which could merge distinct visits or, in
   `link_encounters()`, miss a death recorded in `C_Death` or
   `DischargeDisposition`. It also aborts when two arguments name different
-  columns that clean to the same name.
+  columns that clean to the same name. A generated suffix (`visit_id_2`) no
+  longer displaces a column of that name, and a `merge_fields` override applies
+  to the column it names.
 * **Bug fix:** a dot-prefixed column (for example `.c_death`) no longer takes
   the name of the column it resembles. Before, a death recorded in `C_Death`
   beside a `.c_death` column was missed.

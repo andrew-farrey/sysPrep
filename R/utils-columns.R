@@ -245,11 +245,15 @@ clean_input_names <- function(data, cols, call = rlang::caller_env()) {
   )
   for (target in unique(targets)) {
     hit <- which(alone == target)
-    if (length(hit) < 2L) {
-      next
-    }
     requested <- unique(cols[targets == target])
     exact <- which(original %in% requested)
+    # A lone match can still have lost its name to a generated suffix
+    if (length(exact) == 0L && length(hit) == 1L) {
+      exact <- hit
+    }
+    if (length(exact) == 0L && length(hit) == 0L) {
+      next
+    }
     if (length(exact) == 0L) {
       cli::cli_abort(
         c(

@@ -234,3 +234,58 @@ test_that("a dot-prefixed column never takes a real column's name", {
     c("c_death", ".c_death")
   )
 })
+
+test_that("a generated suffix never takes an exactly named column's name", {
+  x <- data.frame(
+    Hospital = "1",
+    VisitID = "X",
+    visit_id = "Y",
+    visit_id_2 = c("A", "B"),
+    visit_id_2_2 = "Z"
+  )
+  for (data in list(x, x[5:1])) {
+    out <- dedupe(data, visit_col = visit_id_2, verbose = FALSE)
+    expect_setequal(out$visit_id_2, c("A", "B"))
+  }
+})
+
+test_that("link_encounters() applies a merge override to the column named", {
+  ed <- data.frame(
+    Hospital = "1",
+    Visit_ID = "A",
+    HasBeenE = 1,
+    HasBeenAdmitted = 0,
+    C_Visit_Date_Time = "2026-01-01 01:00:00",
+    custom_score = "a",
+    Custom_Score = "b"
+  )
+  inp <- transform(
+    ed,
+    HasBeenE = 0,
+    HasBeenAdmitted = 1,
+    custom_score = "c",
+    Custom_Score = "d"
+  )
+  link <- function(ed, inp, fields, clean = FALSE) {
+    link_encounters(
+      ed,
+      inp,
+      merge_fields = fields,
+      clean_names = clean,
+      verbose = FALSE
+    )
+  }
+  override <- c(Custom_Score = "prefer_primary")
+  for (data in list(list(ed, inp), list(ed[7:1], inp), list(ed, inp[7:1]))) {
+    out <- link(data[[1]], data[[2]], override)
+    expect_identical(out$Custom_Score, "b")
+    expect_identical(out$custom_score, "a; c")
+    cleaned <- link(data[[1]], data[[2]], override, clean = TRUE)
+    expect_identical(cleaned$custom_score, "b")
+    expect_identical(cleaned$custom_score_2, "a; c")
+  }
+  expect_error(
+    link(ed, inp, c(CustomScore = "prefer_primary")),
+    "more than one column"
+  )
+})

@@ -621,6 +621,7 @@ link_encounters <- function(
   return_format <- rlang::arg_match(return_format)
 
   check_merge_fields(merge_fields)
+  override_names <- names(merge_fields)
 
   if (length(merge_fields) > 0L) {
     names(merge_fields) <- janitor::make_clean_names(names(merge_fields))
@@ -635,6 +636,7 @@ link_encounters <- function(
   # name is listed, so a look-alike cannot take its place ----
   read_cols <- c(
     facility_names(facility_col_sym, names(ed_data)),
+    override_names,
     rlang::as_string(rlang::ensym(visit_col)),
     as_string_or_null(fallback_col_sym_input),
     "C_Death",

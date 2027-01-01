@@ -34,7 +34,7 @@ No published references describe the methods, so none were added to
 ## Test environments
 
 * local Windows 11, R 4.6.1 (ucrt): `R CMD check --as-cran`, 0 errors,
-  0 warnings, 1 note; 450 test blocks (1,410 expectations), 100% line
+  0 warnings, 1 note; 452 test blocks (1,425 expectations), 100% line
   coverage.
 * win-builder, R 4.6.2 (release), Windows Server 2022 (2026-12-31): 1 NOTE
   ("Days since last update").
