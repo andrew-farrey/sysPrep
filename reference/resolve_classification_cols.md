@@ -7,7 +7,13 @@ runs in order, so the exported function reads as a short pipeline.
 ## Usage
 
 ``` r
-resolve_classification_cols(data_clean, call = rlang::caller_env())
+resolve_classification_cols(
+  data_clean,
+  biosense_sym = NULL,
+  call = rlang::caller_env()
+)
+
+check_one_biosense_spelling(data_names, call = rlang::caller_env())
 
 resolve_patient_class_col(data_clean, verbose)
 
@@ -34,10 +40,18 @@ summarize_dup_overall(dup_rows)
   A data frame already passed through
   [`clean_names_safe()`](https://andrew-farrey.github.io/sysPrep/reference/resolve_col.md).
 
+- biosense_sym:
+
+  The user's `biosense_col` as a symbol, or `NULL`.
+
 - call:
 
   The environment errors are attributed to; see
   [`resolve_col()`](https://andrew-farrey.github.io/sysPrep/reference/resolve_col.md).
+
+- data_names:
+
+  The column names of the input before cleaning.
 
 - verbose:
 

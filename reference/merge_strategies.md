@@ -223,7 +223,7 @@ The strategies are:
 
   The value from the same record whose `prefer_severity` field won (the
   first such field in `merge_fields`), so a companion field such as
-  `Discharge_Disposition` comes from the record that supplied
+  `DischargeDisposition` comes from the record that supplied
   `DispositionCategory`. If that record has no value for the field, or
   there is no `prefer_severity` field, the `prefer_admission` value is
   used instead, so the two fields can then differ.

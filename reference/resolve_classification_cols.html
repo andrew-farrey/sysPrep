@@ -42,7 +42,13 @@ exported function reads as a short pipeline.</p>
 
     <div class="section level2">
     <h2 id="ref-usage">Usage<a class="anchor" aria-label="anchor" href="#ref-usage"></a></h2>
-    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">resolve_classification_cols</span><span class="op">(</span><span class="va">data_clean</span>, call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_env</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
+    <div class="sourceCode"><pre class="sourceCode r"><code><span><span class="fu">resolve_classification_cols</span><span class="op">(</span></span>
+<span>  <span class="va">data_clean</span>,</span>
+<span>  biosense_sym <span class="op">=</span> <span class="cn">NULL</span>,</span>
+<span>  call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_env</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">check_one_biosense_spelling</span><span class="op">(</span><span class="va">data_names</span>, call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_env</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">resolve_patient_class_col</span><span class="op">(</span><span class="va">data_clean</span>, <span class="va">verbose</span><span class="op">)</span></span>
 <span></span>
@@ -70,9 +76,17 @@ exported function reads as a short pipeline.</p>
 <dd><p>A data frame already passed through <code><a href="resolve_col.html">clean_names_safe()</a></code>.</p></dd>
 
 
+<dt id="arg-biosense-sym">biosense_sym<a class="anchor" aria-label="anchor" href="#arg-biosense-sym"></a></dt>
+<dd><p>The user's <code>biosense_col</code> as a symbol, or <code>NULL</code>.</p></dd>
+
+
 <dt id="arg-call">call<a class="anchor" aria-label="anchor" href="#arg-call"></a></dt>
 <dd><p>The environment errors are attributed to; see
 <code><a href="resolve_col.html">resolve_col()</a></code>.</p></dd>
+
+
+<dt id="arg-data-names">data_names<a class="anchor" aria-label="anchor" href="#arg-data-names"></a></dt>
+<dd><p>The column names of the input before cleaning.</p></dd>
 
 
 <dt id="arg-verbose">verbose<a class="anchor" aria-label="anchor" href="#arg-verbose"></a></dt>

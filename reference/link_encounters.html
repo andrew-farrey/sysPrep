@@ -217,7 +217,7 @@ the columns are carried through linkage and relied on there, not that
 each rule has been validated.</p></dd>
 
 <dt>Exercised on real pulls in exploratory comparisons only</dt>
-<dd><p><code>Discharge_Disposition</code>, <code>DischargeDispositionUpdates</code> and
+<dd><p><code>DischargeDisposition</code>, <code>DischargeDispositionUpdates</code> and
 <code>Discharge_Date_Time</code>, pulled alongside <code>DispositionCategory</code> and
 <code>C_Death</code> to check the disposition and death logic.</p></dd>
 
@@ -266,7 +266,7 @@ discharge instead of tracking the ED-to-inpatient transition as one
 continuous record. The result is two records sharing the same
 <code>facility_col</code> x <code>visit_col</code> key: one correctly showing <code>HasBeenE = 1</code>,
 one showing <code>HasBeenAdmitted = 1</code> and <code>HasBeenE = 0</code>, that otherwise
-look unrelated. The ED record's fields (e.g. <code>Discharge_Disposition</code>,
+look unrelated. The ED record's fields (e.g. <code>DischargeDisposition</code>,
 <code>CCDD</code>, <code>C_Death</code>) reflect only what was known at ED discharge, not the
 outcome of the encounter that actually continued (an ED record closed as
 <code>DISCHARGED</code> can sit beside an inpatient record that ends in a death or a
@@ -319,7 +319,7 @@ section.</p></dd>
 
 <dt>Text and codes</dt>
 <dd><p>Chief complaint, discharge diagnosis,
-<code>Discharge_Disposition</code>, triage notes, procedure, medication and
+<code>DischargeDisposition</code>, triage notes, procedure, medication and
 problem lists, the physician and insurance company identifiers (which
 belong to the encounter, not the patient), and similar fields keep
 <strong>both</strong> records' values, joined
@@ -393,7 +393,7 @@ a death. Each field is derived from the other, so this can change a <code>"No"</
 or a category that both records carried. The rule also covers a record with
 no linked counterpart: a standalone ED visit with <code>C_Death</code> affirmative and
 a <code>DISCHARGED</code> category becomes <code>DECEASED</code>, just as it would if it also
-carried <code>HasBeenAdmitted</code>. For fatal episodes, <code>Discharge_Disposition</code>
+carried <code>HasBeenAdmitted</code>. For fatal episodes, <code>DischargeDisposition</code>
 keeps a recognized fatal code or label from the source records, preferring
 the inpatient pull when both supply one. If neither supplies one, the
 value becomes <code>DECEASED</code>. This takes precedence over merge overrides.
@@ -417,7 +417,7 @@ other row's informative value unless the accumulated text (<code>"; "</code>-
 separated) already contains it as whole words or whole codes, so
 complaint text or a diagnosis or SNOMED code present in one record but
 not the other is kept (<code>"fall"</code> is not found in <code>"waterfall"</code>, nor
-<code>"R10.9"</code> in <code>"R10.90"</code>). The exception is <code>Discharge_Disposition</code> in a
+<code>"R10.9"</code> in <code>"R10.90"</code>). The exception is <code>DischargeDisposition</code> in a
 fatal episode, which keeps one fatal value (see "Deaths and the
 disposition").</p></dd>
 
@@ -469,7 +469,7 @@ above.</p></dd>
 <dt><code>"follow_severity"</code></dt>
 <dd><p>Takes the value from the same record whose
 <code>prefer_severity</code> field won, so a companion field such as
-<code>Discharge_Disposition</code> agrees with the category. If that record has no
+<code>DischargeDisposition</code> agrees with the category. If that record has no
 value for the field, or no <code>prefer_severity</code> field is present, the
 <code>"prefer_admission"</code> value is used instead (so the two can then
 differ, rather than dropping a value that is known).</p></dd>
@@ -759,7 +759,7 @@ long format).</p></dd>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="va">episodes_full</span> <span class="op">&lt;-</span> <span class="fu">link_encounters</span><span class="op">(</span></span></span>
 <span class="r-in"><span>  <span class="va">ed_clean</span>, <span class="va">inpatient_clean</span>,</span></span>
-<span class="r-in"><span>  merge_fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>Discharge_Disposition <span class="op">=</span> <span class="st">"follow_severity"</span><span class="op">)</span></span></span>
+<span class="r-in"><span>  merge_fields <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span>DischargeDisposition <span class="op">=</span> <span class="st">"follow_severity"</span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">)</span></span></span>
 <span class="r-in"><span><span class="op">}</span> <span class="co"># }</span></span></span>
 <span class="r-in"><span></span></span>

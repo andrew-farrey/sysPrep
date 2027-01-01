@@ -17,7 +17,8 @@ classify_duplicates(
   facility_col = NULL,
   visit_col = Visit_ID,
   return_format = c("list", "tibble"),
-  verbose = TRUE
+  verbose = TRUE,
+  biosense_col = NULL
 )
 
 # S3 method for class 'essence_dup_classified'
@@ -68,6 +69,11 @@ print(x, ...)
   Logical. If `FALSE`, suppresses informational messages
   ([`rlang::inform()`](https://rlang.r-lib.org/reference/abort.html));
   warnings and errors are always shown regardless. Defaults to `TRUE`.
+
+- biosense_col:
+
+  The column holding `C_BioSense_ID`, unquoted. Needed only when more
+  than one spelling of it is present; the default `NULL` finds it.
 
 - x:
 
@@ -124,7 +130,9 @@ only.
 ### Columns used
 
 Required: `facility_col`, `visit_col`, `C_BioSense_ID`, `Date`,
-`C_Unique_Patient_ID`. Optional: `C_Patient_Class` (enables
+`C_Unique_Patient_ID`. If the data holds the record ID under more than
+one spelling (for example `c_bio_sense_id` and `c_biosense_id`), name
+the one to use in `biosense_col`. Optional: `C_Patient_Class` (enables
 `patient_class_change` detection).
 
 ### Duplication mechanisms in ESSENCE

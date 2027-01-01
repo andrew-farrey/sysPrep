@@ -8,8 +8,18 @@
   matches exactly. Before, whichever came first was used, which could
   merge distinct visits or, in
   [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md),
-  miss a death recorded in `C_Death`. `DischargeDisposition` beside
-  `Discharge_Disposition` is unaffected.
+  miss a death recorded in `C_Death` or `DischargeDisposition`. It also
+  aborts when two arguments name different columns that clean to the
+  same name.
+- **Bug fix:** a dot-prefixed column (for example `.c_death`) no longer
+  takes the name of the column it resembles. Before, a death recorded in
+  `C_Death` beside a `.c_death` column was missed.
+- **New argument:**
+  [`classify_duplicates()`](https://andrew-farrey.github.io/sysPrep/reference/classify_duplicates.md)
+  gains `biosense_col`. When the data holds the record ID under more
+  than one spelling, the function now aborts until you name the one to
+  use, instead of picking one.
+- Documentation now spells the ESSENCE field `DischargeDisposition`.
 - **Bug fix:**
   [`link_encounters()`](https://andrew-farrey.github.io/sysPrep/reference/link_encounters.md)
   aborts when `HasBeenE` in `inpatient_admission_data` is missing or not

@@ -266,7 +266,7 @@ own rows. Within a merged episode, the `HasBeen_` flags, `C_Death` and
 `DispositionCategory` are collapsed to one value, so the row reflects
 the whole encounter of care. Except for fatal discharge dispositions,
 text and codes (chief complaint, discharge diagnosis,
-`Discharge_Disposition`, triage notes) keep both records’ values, joined
+`DischargeDisposition`, triage notes) keep both records’ values, joined
 with `"; "` and without repeating a value one record already holds.
 Scalars and times (age, vitals, record timestamps, `Admit_Date_Time`,
 identifiers such as `C_BioSense_ID`, patient class) take the ED record’s

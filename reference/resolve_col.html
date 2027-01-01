@@ -82,6 +82,8 @@ have to know which form their data is in.</p>
 <span></span>
 <span><span class="fu">clean_input_names</span><span class="op">(</span><span class="va">data</span>, <span class="va">cols</span>, call <span class="op">=</span> <span class="fu">rlang</span><span class="fu">::</span><span class="fu"><a href="https://rlang.r-lib.org/reference/stack.html" class="external-link">caller_env</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span></span>
 <span></span>
+<span><span class="fu">facility_names</span><span class="op">(</span><span class="va">facility_col_sym</span>, <span class="va">data_names</span><span class="op">)</span></span>
+<span></span>
 <span><span class="fu">input_name_map</span><span class="op">(</span><span class="va">original_names</span>, <span class="va">cleaned_names</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu">restore_input_names</span><span class="op">(</span><span class="va">result</span>, <span class="va">name_map</span><span class="op">)</span></span>
@@ -133,6 +135,10 @@ column argument.</p></dd>
 <dt id="arg-cols">cols<a class="anchor" aria-label="anchor" href="#arg-cols"></a></dt>
 <dd><p>Column names the calling function reads, as requested (before
 cleaning). <code>NULL</code> entries are ignored by <code><a href="https://rdrr.io/r/base/c.html" class="external-link">c()</a></code>.</p></dd>
+
+
+<dt id="arg-data-names">data_names<a class="anchor" aria-label="anchor" href="#arg-data-names"></a></dt>
+<dd><p>The column names of <code>data</code> before cleaning.</p></dd>
 
 
 <dt id="arg-original-names-cleaned-names">original_names, cleaned_names<a class="anchor" aria-label="anchor" href="#arg-original-names-cleaned-names"></a></dt>
@@ -197,7 +203,9 @@ message, attributed to the caller, when given something other than a name
 (for example <code>c(a, b)</code>), where <code><a href="https://rlang.r-lib.org/reference/as_name.html" class="external-link">rlang::as_name()</a></code> alone fails with an
 error about a captured expression.</p>
 <p><code>clean_names_safe()</code> is <code><a href="https://sfirke.github.io/janitor/reference/clean_names.html" class="external-link">janitor::clean_names()</a></code> that preserves
-leading-dot prefixes. <code><a href="https://sfirke.github.io/janitor/reference/clean_names.html" class="external-link">janitor::clean_names()</a></code> strips leading dots (for
+leading-dot prefixes. Dot-prefixed and other names are made unique
+separately, so a <code>.c_death</code> column never takes the name <code>c_death</code>.
+<code><a href="https://sfirke.github.io/janitor/reference/clean_names.html" class="external-link">janitor::clean_names()</a></code> strips leading dots (for
 example <code>.index_encounter</code> becomes <code>index_encounter</code>), which would break
 references to the metadata columns that sysPrep itself adds
 (<code>.index_encounter</code>, <code>.out_of_state</code>, ...). A consequence is that a raw
@@ -216,7 +224,9 @@ added (<code>.index_encounter</code>, <code>region_hybrid</code>, ...) as they a
 Cleaning two look-alike names (<code>VisitID</code> and <code>visit_id</code>) renames the second
 with a <code>_2</code> suffix, so a later lookup would silently read the first. For
 each column a function reads, the column named exactly as requested keeps
-the plain name; when none matches exactly, it aborts.</p>
+the plain name; when none matches exactly, or two arguments name different
+ones, it aborts. <code>facility_names()</code> returns the facility names to check:
+the one supplied, else only the default that will be used.</p>
     </div>
 
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

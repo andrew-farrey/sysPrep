@@ -41,6 +41,8 @@ clean_names_safe(data)
 
 clean_input_names(data, cols, call = rlang::caller_env())
 
+facility_names(facility_col_sym, data_names)
+
 input_name_map(original_names, cleaned_names)
 
 restore_input_names(result, name_map)
@@ -95,6 +97,10 @@ finish_names(result, clean_names, name_map)
   Column names the calling function reads, as requested (before
   cleaning). `NULL` entries are ignored by
   [`c()`](https://rdrr.io/r/base/c.html).
+
+- data_names:
+
+  The column names of `data` before cleaning.
 
 - original_names, cleaned_names:
 
@@ -166,7 +172,9 @@ alone fails with an error about a captured expression.
 
 `clean_names_safe()` is
 [`janitor::clean_names()`](https://sfirke.github.io/janitor/reference/clean_names.html)
-that preserves leading-dot prefixes.
+that preserves leading-dot prefixes. Dot-prefixed and other names are
+made unique separately, so a `.c_death` column never takes the name
+`c_death`.
 [`janitor::clean_names()`](https://sfirke.github.io/janitor/reference/clean_names.html)
 strips leading dots (for example `.index_encounter` becomes
 `index_encounter`), which would break references to the metadata columns
@@ -190,4 +198,7 @@ caller asked for.
 Cleaning two look-alike names (`VisitID` and `visit_id`) renames the
 second with a `_2` suffix, so a later lookup would silently read the
 first. For each column a function reads, the column named exactly as
-requested keeps the plain name; when none matches exactly, it aborts.
+requested keeps the plain name; when none matches exactly, or two
+arguments name different ones, it aborts. `facility_names()` returns the
+facility names to check: the one supplied, else only the default that
+will be used.
