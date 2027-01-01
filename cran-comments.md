@@ -36,10 +36,10 @@ No published references describe the methods, so none were added to
 * local Windows 11, R 4.6.1 (ucrt): `R CMD check --as-cran`, 0 errors,
   0 warnings, 1 note; 450 test blocks (1,410 expectations), 100% line
   coverage.
-* win-builder, R 4.6.2 (release), Windows Server 2022 (2026-12-30): 1 NOTE
+* win-builder, R 4.6.2 (release), Windows Server 2022 (2026-12-31): 1 NOTE
   ("Days since last update").
 * R-hub: linux, windows, macos-arm64, ubuntu-release, ubuntu-next,
-  ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu all passed (2026-12-30).
+  ubuntu-clang, gcc16, atlas, nold, m1-san, and vnu all passed (2026-12-31).
 * GitHub Actions: ubuntu (release, devel, oldrel-1), macOS (release), and
   Windows (release) passed.
 
