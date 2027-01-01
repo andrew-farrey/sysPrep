@@ -35,7 +35,7 @@
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="0.2.3" id="sysprep-023">sysPrep 0.2.3<a class="anchor" aria-label="anchor" href="#sysprep-023"></a></h2>
 <ul><li>
-<strong>Bug fix:</strong> every exported function now reads the column named exactly as requested when two names clean to the same snake_case name (for example <code>VisitID</code> and <code>visit_id</code>), and aborts when neither matches exactly. Before, whichever came first was used, which could merge distinct visits or, in <code><a href="../reference/link_encounters.html">link_encounters()</a></code>, miss a death recorded in <code>C_Death</code> or <code>DischargeDisposition</code>. It also aborts when two arguments name different columns that clean to the same name.</li>
+<strong>Bug fix:</strong> every exported function now reads the column named exactly as requested when two names clean to the same snake_case name (for example <code>VisitID</code> and <code>visit_id</code>), and aborts when neither matches exactly. Before, whichever came first was used, which could merge distinct visits or, in <code><a href="../reference/link_encounters.html">link_encounters()</a></code>, miss a death recorded in <code>C_Death</code> or <code>DischargeDisposition</code>. It also aborts when two arguments name different columns that clean to the same name. A generated suffix (<code>visit_id_2</code>) no longer displaces a column of that name, and a <code>merge_fields</code> override applies to the column it names.</li>
 <li>
 <strong>Bug fix:</strong> a dot-prefixed column (for example <code>.c_death</code>) no longer takes the name of the column it resembles. Before, a death recorded in <code>C_Death</code> beside a <code>.c_death</code> column was missed.</li>
 <li>
