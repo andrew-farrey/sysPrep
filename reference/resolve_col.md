@@ -41,6 +41,8 @@ clean_names_safe(data)
 
 clean_input_names(data, cols, call = rlang::caller_env())
 
+clean_each(x)
+
 facility_names(facility_col_sym, data_names)
 
 input_name_map(original_names, cleaned_names)

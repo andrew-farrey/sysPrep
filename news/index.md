@@ -27,6 +27,7 @@
   aborts when `HasBeenE` in `inpatient_admission_data` is missing or not
   0/1. Before, such a row was kept or silently dropped depending on the
   other rows.
+- sysPrep now requires `janitor` 2.2.0 or later.
 - Death detection for single-row episodes no longer groups by episode,
   which is faster on large pulls. Results are unchanged.
 
