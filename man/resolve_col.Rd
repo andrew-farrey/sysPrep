@@ -10,6 +10,7 @@
 \alias{as_string_or_null}
 \alias{clean_names_safe}
 \alias{clean_input_names}
+\alias{clean_each}
 \alias{facility_names}
 \alias{input_name_map}
 \alias{restore_input_names}
@@ -43,6 +44,8 @@ as_string_or_null(col_sym)
 clean_names_safe(data)
 
 clean_input_names(data, cols, call = rlang::caller_env())
+
+clean_each(x)
 
 facility_names(facility_col_sym, data_names)
 

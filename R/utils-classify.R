@@ -128,7 +128,7 @@ check_one_biosense_spelling <- function(
   call = rlang::caller_env()
 ) {
   other <- data_names[!startsWith(data_names, ".")]
-  cleaned <- vapply(other, janitor::make_clean_names, character(1))
+  cleaned <- clean_each(other)
   found <- other[cleaned %in% c("c_bio_sense_id", "c_biosense_id")]
   if (length(found) > 1L) {
     # Used inside the cli string below

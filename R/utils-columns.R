@@ -230,19 +230,9 @@ clean_input_names <- function(data, cols, call = rlang::caller_env()) {
   original <- names(data)
   data <- clean_names_safe(data)
   cleaned <- names(data)
-  alone <- vapply(
-    original,
-    janitor::make_clean_names,
-    character(1),
-    USE.NAMES = FALSE
-  )
+  alone <- clean_each(original)
   alone[startsWith(original, ".")] <- NA_character_
-  targets <- vapply(
-    cols,
-    janitor::make_clean_names,
-    character(1),
-    USE.NAMES = FALSE
-  )
+  targets <- clean_each(cols)
   for (target in unique(targets)) {
     hit <- which(alone == target)
     requested <- unique(cols[targets == target])
@@ -282,6 +272,13 @@ clean_input_names <- function(data, cols, call = rlang::caller_env()) {
   data
 }
 
+# Each name cleaned as if it were the only one, without suffixes. One call for
+# the whole vector; a call per name is slow on wide pulls
+#' @rdname resolve_col
+clean_each <- function(x) {
+  janitor::make_clean_names(x, allow_dupes = TRUE)
+}
+
 # The facility names to check for look-alikes: the one supplied, else only the
 # default resolve_facility_col() will use
 #' @rdname resolve_col
@@ -290,7 +287,7 @@ facility_names <- function(facility_col_sym, data_names) {
     return(rlang::as_string(facility_col_sym))
   }
   other <- data_names[!startsWith(data_names, ".")]
-  cleaned <- vapply(other, janitor::make_clean_names, character(1))
+  cleaned <- clean_each(other)
   if ("hospital" %in% cleaned) "Hospital" else "HospitalName"
 }
 

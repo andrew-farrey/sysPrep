@@ -43,7 +43,7 @@ Depends:
 Imports:
     cli (>= 3.0.0),
     dplyr (>= 1.2.0),
-    janitor (>= 2.0.0),
+    janitor (>= 2.2.0),
     rlang (>= 1.0.0),
     stats,
     stringr (>= 1.4.0),
