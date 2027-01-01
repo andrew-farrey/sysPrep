@@ -188,7 +188,11 @@ biosense_pull <- function() {
 
 test_that("classify_duplicates() requires biosense_col when two spellings exist", {
   x <- biosense_pull()
-  expect_error(classify_duplicates(x, verbose = FALSE), "biosense_col")
+  expect_error(
+    classify_duplicates(x, verbose = FALSE),
+    "biosense_col = c_bio_sense_id",
+    fixed = TRUE
+  )
   ids <- function(col) {
     classify_duplicates(
       x,

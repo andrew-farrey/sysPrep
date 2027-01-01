@@ -131,10 +131,15 @@ check_one_biosense_spelling <- function(
   cleaned <- vapply(other, janitor::make_clean_names, character(1))
   found <- other[cleaned %in% c("c_bio_sense_id", "c_biosense_id")]
   if (length(found) > 1L) {
+    # Used inside the cli string below
+    # nolint next: object_usage_linter.
+    first <- deparse(as.name(found[1]), backtick = TRUE)
     cli::cli_abort(
       c(
         "`data` has more than one record ID column: {.val {found}}.",
-        "i" = "Name the one to use in {.arg biosense_col}."
+        "i" = "Name the one to use in {.arg biosense_col}.",
+        "i" = "For example: {.code classify_duplicates(data, \
+        biosense_col = {first})}"
       ),
       call = call
     )
