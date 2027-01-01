@@ -247,7 +247,7 @@ merge_linked_episodes <- function(
         category_e <- category[rows]
         # When no category is DECEASED, a fatal discharge or affirmative
         # flag ranks as DECEASED so the companion
-        # fields (Discharge_Disposition, times) come from the record that
+        # fields (DischargeDisposition, times) come from the record that
         # reports it, matching the DECEASED category the episode leaves
         # with. A record whose category already says DECEASED takes
         # precedence over a C_Death flag alone ----

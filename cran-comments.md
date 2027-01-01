@@ -13,9 +13,11 @@ undercounted. We would rather correct this now, while few users depend on
 The update also adds `reconcile_fatal_dispositions()`, which applies the same
 rule to individual visits, and fixes other edge cases (see `NEWS.md`). Some
 input that was previously accepted is now an error: a `merge_fields` name that
-matches no merged column, two columns that clean to the same required name
-with neither named exactly, and a missing or non-0/1 `HasBeenE` in the
-inpatient pull. Version 0.2.2 was a GitHub release only.
+matches no merged column, two columns that clean to the same required name with
+neither named exactly, more than one spelling of the record ID in
+`classify_duplicates()` without its new `biosense_col` argument, and a missing
+or non-0/1 `HasBeenE` in the inpatient pull. Version 0.2.2 was a GitHub release
+only.
 
 No published references describe the methods, so none were added to
 `Description`.
@@ -32,7 +34,7 @@ No published references describe the methods, so none were added to
 ## Test environments
 
 * local Windows 11, R 4.6.1 (ucrt): `R CMD check --as-cran`, 0 errors,
-  0 warnings, 0 notes; 446 test blocks (1,400 expectations), 100% line
+  0 warnings, 1 note; 450 test blocks (1,410 expectations), 100% line
   coverage.
 * win-builder, R 4.6.2 (release), Windows Server 2022 (2026-12-30): 1 NOTE
   ("Days since last update").

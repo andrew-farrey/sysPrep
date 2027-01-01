@@ -10,6 +10,7 @@
 \alias{as_string_or_null}
 \alias{clean_names_safe}
 \alias{clean_input_names}
+\alias{facility_names}
 \alias{input_name_map}
 \alias{restore_input_names}
 \alias{finish_names}
@@ -43,6 +44,8 @@ clean_names_safe(data)
 
 clean_input_names(data, cols, call = rlang::caller_env())
 
+facility_names(facility_col_sym, data_names)
+
 input_name_map(original_names, cleaned_names)
 
 restore_input_names(result, name_map)
@@ -75,6 +78,8 @@ column argument.}
 
 \item{cols}{Column names the calling function reads, as requested (before
 cleaning). \code{NULL} entries are ignored by \code{c()}.}
+
+\item{data_names}{The column names of \code{data} before cleaning.}
 
 \item{original_names, cleaned_names}{The column names of the input before
 and after \code{clean_names_safe()}, in the same order.}
@@ -139,7 +144,9 @@ message, attributed to the caller, when given something other than a name
 error about a captured expression.
 
 \code{clean_names_safe()} is \code{\link[janitor:clean_names]{janitor::clean_names()}} that preserves
-leading-dot prefixes. \code{janitor::clean_names()} strips leading dots (for
+leading-dot prefixes. Dot-prefixed and other names are made unique
+separately, so a \code{.c_death} column never takes the name \code{c_death}.
+\code{janitor::clean_names()} strips leading dots (for
 example \code{.index_encounter} becomes \code{index_encounter}), which would break
 references to the metadata columns that sysPrep itself adds
 (\code{.index_encounter}, \code{.out_of_state}, ...). A consequence is that a raw
@@ -160,6 +167,8 @@ added (\code{.index_encounter}, \code{region_hybrid}, ...) as they are; and
 Cleaning two look-alike names (\code{VisitID} and \code{visit_id}) renames the second
 with a \verb{_2} suffix, so a later lookup would silently read the first. For
 each column a function reads, the column named exactly as requested keeps
-the plain name; when none matches exactly, it aborts.
+the plain name; when none matches exactly, or two arguments name different
+ones, it aborts. \code{facility_names()} returns the facility names to check:
+the one supplied, else only the default that will be used.
 }
 \keyword{internal}

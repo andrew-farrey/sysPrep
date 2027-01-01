@@ -40,7 +40,9 @@
 #' error about a captured expression.
 #'
 #' `clean_names_safe()` is [janitor::clean_names()] that preserves
-#' leading-dot prefixes. `janitor::clean_names()` strips leading dots (for
+#' leading-dot prefixes. Dot-prefixed and other names are made unique
+#' separately, so a `.c_death` column never takes the name `c_death`.
+#' `janitor::clean_names()` strips leading dots (for
 #' example `.index_encounter` becomes `index_encounter`), which would break
 #' references to the metadata columns that sysPrep itself adds
 #' (`.index_encounter`, `.out_of_state`, ...). A consequence is that a raw
@@ -62,7 +64,9 @@
 #' Cleaning two look-alike names (`VisitID` and `visit_id`) renames the second
 #' with a `_2` suffix, so a later lookup would silently read the first. For
 #' each column a function reads, the column named exactly as requested keeps
-#' the plain name; when none matches exactly, it aborts.
+#' the plain name; when none matches exactly, or two arguments name different
+#' ones, it aborts. `facility_names()` returns the facility names to check:
+#' the one supplied, else only the default that will be used.
 #'
 #' @param data A data frame. `resolve_col()` and its variants expect one
 #'   already passed through `clean_names_safe()`.
@@ -82,6 +86,7 @@
 #' @param arg The argument's name, used in the error message.
 #' @param facility_col_sym A symbol naming the user-supplied `facility_col`,
 #'   or `NULL` when it was not supplied.
+#' @param data_names The column names of `data` before cleaning.
 #' @param facility_col_missing Logical. `TRUE` when the caller did not supply
 #'   `facility_col`, so the `Hospital`-preferring default applies.
 #' @param call The environment of the exported function that errors should be
@@ -209,19 +214,15 @@ as_string_or_null <- function(col_sym) {
 
 #' @rdname resolve_col
 clean_names_safe <- function(data) {
-  dot_cols <- grep("^\\.", names(data), value = TRUE)
-  data <- janitor::clean_names(data)
-  if (length(dot_cols) > 0L) {
-    stripped <- sub("^\\.", "", dot_cols)
-    clean_stripped <- janitor::make_clean_names(stripped)
-    present <- intersect(clean_stripped, names(data))
-    if (length(present) > 0L) {
-      restore <- paste0(".", present)
-      rename_map <- stats::setNames(present, restore)
-      data <- dplyr::rename(data, dplyr::all_of(rename_map))
-    }
+  dot <- startsWith(names(data), ".")
+  if (!any(dot)) {
+    return(janitor::clean_names(data))
   }
-  data
+  cleaned <- names(data)
+  cleaned[!dot] <- janitor::make_clean_names(cleaned[!dot])
+  stripped <- sub("^[.]", "", cleaned[dot])
+  cleaned[dot] <- paste0(".", janitor::make_clean_names(stripped))
+  dplyr::rename_with(data, \(x) cleaned)
 }
 
 #' @rdname resolve_col
@@ -242,38 +243,51 @@ clean_input_names <- function(data, cols, call = rlang::caller_env()) {
     character(1),
     USE.NAMES = FALSE
   )
-  for (i in which(!duplicated(targets))) {
-    hit <- which(alone == targets[i])
+  for (target in unique(targets)) {
+    hit <- which(alone == target)
     if (length(hit) < 2L) {
       next
     }
-    exact <- which(original == cols[i])
-    if (length(exact) != 1L) {
+    requested <- unique(cols[targets == target])
+    exact <- which(original %in% requested)
+    if (length(exact) == 0L) {
       cli::cli_abort(
         c(
-          "{.val {cols[i]}} matches more than one column: \
+          "{.val {requested[1]}} matches more than one column: \
           {.val {original[hit]}}.",
-          "i" = "Keep one of them, or name one exactly {.val {cols[i]}}."
+          "i" = "Keep one of them, or name one exactly {.val {requested[1]}}."
         ),
         call = call
       )
     }
-    holder <- which(cleaned == targets[i])
+    if (length(exact) > 1L) {
+      cli::cli_abort(
+        c(
+          "Arguments name different columns that clean to the same name: \
+          {.val {original[exact]}}.",
+          "i" = "Use one of them in every argument."
+        ),
+        call = call
+      )
+    }
+    holder <- which(cleaned == target)
     cleaned[holder] <- cleaned[exact]
-    cleaned[exact] <- targets[i]
+    cleaned[exact] <- target
   }
   names(data) <- cleaned
   data
 }
 
-# The names a facility column is looked up under: the one supplied, else the
-# defaults resolve_facility_col() tries
-facility_names <- function(facility_col_sym) {
-  if (is.null(facility_col_sym)) {
-    c("Hospital", "HospitalName")
-  } else {
-    rlang::as_string(facility_col_sym)
+# The facility names to check for look-alikes: the one supplied, else only the
+# default resolve_facility_col() will use
+#' @rdname resolve_col
+facility_names <- function(facility_col_sym, data_names) {
+  if (!is.null(facility_col_sym)) {
+    return(rlang::as_string(facility_col_sym))
   }
+  other <- data_names[!startsWith(data_names, ".")]
+  cleaned <- vapply(other, janitor::make_clean_names, character(1))
+  if ("hospital" %in% cleaned) "Hospital" else "HospitalName"
 }
 
 #' @rdname resolve_col

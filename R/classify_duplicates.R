@@ -12,7 +12,9 @@
 #' @details
 #' ## Columns used
 #' Required: `facility_col`, `visit_col`, `C_BioSense_ID`, `Date`,
-#' `C_Unique_Patient_ID`. Optional: `C_Patient_Class` (enables
+#' `C_Unique_Patient_ID`. If the data holds the record ID under more than one
+#' spelling (for example `c_bio_sense_id` and `c_biosense_id`), name the one
+#' to use in `biosense_col`. Optional: `C_Patient_Class` (enables
 #' `patient_class_change` detection).
 #'
 #' ## Duplication mechanisms in ESSENCE
@@ -129,6 +131,8 @@
 #' }
 #'
 #' @inheritParams dedupe
+#' @param biosense_col The column holding `C_BioSense_ID`, unquoted. Needed only
+#'   when more than one spelling of it is present; the default `NULL` finds it.
 #' @param return_format Character string. One of `"list"` (default) or
 #'   `"tibble"`. See Details.
 #'
@@ -185,7 +189,8 @@ classify_duplicates <- function(
   facility_col = NULL,
   visit_col = Visit_ID,
   return_format = c("list", "tibble"),
-  verbose = TRUE
+  verbose = TRUE,
+  biosense_col = NULL
 ) {
   check_data_frame(data)
   check_flag(verbose)
@@ -198,14 +203,18 @@ classify_duplicates <- function(
 
   return_format <- rlang::arg_match(return_format)
 
+  biosense_sym <- capture_col_sym(rlang::enquo(biosense_col), "biosense_col")
+  if (is.null(biosense_sym)) {
+    check_one_biosense_spelling(names(data))
+  }
+
   # Normalize names upfront and resolve the columns ----
   data_clean <- clean_input_names(
     data,
     c(
-      facility_names(facility_col_sym),
+      facility_names(facility_col_sym, names(data)),
       rlang::as_string(rlang::ensym(visit_col)),
-      "C_BioSense_ID",
-      "c_biosense_id",
+      as_string_or_null(biosense_sym),
       "Date",
       "C_Unique_Patient_ID",
       "C_Patient_Class"
@@ -218,7 +227,7 @@ classify_duplicates <- function(
   )
   visit_col_str <- resolve_col_str(data_clean, rlang::ensym(visit_col))
 
-  cols <- resolve_classification_cols(data_clean)
+  cols <- resolve_classification_cols(data_clean, biosense_sym)
   patient_class <- resolve_patient_class_col(data_clean, verbose)
   has_patient_class <- patient_class$has_patient_class
 

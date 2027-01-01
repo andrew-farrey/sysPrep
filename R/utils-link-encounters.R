@@ -262,7 +262,7 @@ episode_primary_row <- function(episode, patient_class) {
 #'     episode, including a record with no linked counterpart.}
 #'   \item{`follow_severity`}{The value from the same record whose
 #'     `prefer_severity` field won (the first such field in `merge_fields`),
-#'     so a companion field such as `Discharge_Disposition` comes from the
+#'     so a companion field such as `DischargeDisposition` comes from the
 #'     record that supplied `DispositionCategory`. If that record has no
 #'     value for the field, or there is no `prefer_severity` field, the
 #'     `prefer_admission` value is used instead, so the two fields can then
@@ -653,7 +653,7 @@ merge_follow_severity <- function(
   primary_value,
   severity_row
 ) {
-  # A companion field (Discharge_Disposition) keeps the value from the very
+  # A companion field (DischargeDisposition) keeps the value from the very
   # record whose DispositionCategory won, so the two agree. When
   # that record has no value, the usual prefer_admission value is used
   # rather than dropping a known one ----

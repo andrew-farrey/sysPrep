@@ -16,7 +16,7 @@ rules_pair <- function(ed = list(), inp = list()) {
   fx$ed_data$DispositionCategory <- "DISCHARGED"
   fx$inpatient_admission_data$C_Death <- "No"
   fx$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
-  fx$inpatient_admission_data$Discharge_Disposition <- "Admitted to hospital"
+  fx$inpatient_admission_data$DischargeDisposition <- "Admitted to hospital"
   for (nm in names(ed)) {
     fx$ed_data[[nm]] <- ed[[nm]]
   }
@@ -209,7 +209,7 @@ test_that("is_informative() treats blank and placeholder text as missing", {
 
 # ---- raw fields: text and codes keep what both records hold ----
 
-test_that("Discharge_Disposition keeps both records' text", {
+test_that("DischargeDisposition keeps both records' text", {
   result <- link_rules(rules_pair())
   expect_equal(
     result$discharge_disposition,
@@ -219,7 +219,7 @@ test_that("Discharge_Disposition keeps both records' text", {
 
 test_that("identical text is not repeated", {
   result <- link_rules(rules_pair(
-    inp = list(Discharge_Disposition = "Discharged to home")
+    inp = list(DischargeDisposition = "Discharged to home")
   ))
   expect_equal(result$discharge_disposition, "Discharged to home")
 })
@@ -552,7 +552,7 @@ test_that("no warning is raised when no length column is present or nothing is l
 test_that("merge_fields overrides one column and leaves the rest on the table", {
   result <- link_rules(
     rules_pair(ed = list(Age = NA_character_), inp = list(Age = "40")),
-    merge_fields = c(Discharge_Disposition = "follow_severity")
+    merge_fields = c(DischargeDisposition = "follow_severity")
   )
   # follow_severity: the text from the record that supplied the category
   expect_equal(result$discharge_disposition, "Admitted to hospital")
@@ -572,7 +572,7 @@ test_that("merge_fields = NULL is the default", {
 })
 
 test_that("a record that is not linked is left exactly as it arrived", {
-  fx <- rules_pair(ed = list(Age = "Unknown", Discharge_Disposition = "Left"))
+  fx <- rules_pair(ed = list(Age = "Unknown", DischargeDisposition = "Left"))
   unlinked <- fx$ed_data
   unlinked$Visit_ID <- "V00000077"
   unlinked$C_BioSense_ID <- "BS0000000077"

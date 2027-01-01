@@ -91,7 +91,7 @@ summarize_duplicates <- function(
   data_clean <- clean_input_names(
     data,
     c(
-      facility_names(facility_col_sym),
+      facility_names(facility_col_sym, names(data)),
       rlang::as_string(rlang::ensym(visit_col))
     )
   )

@@ -147,7 +147,7 @@ most of these columns from the ED record, so "in production use" means
 the columns are carried through linkage and relied on there, not that
 each rule has been validated.}
 \item{Exercised on real pulls in exploratory comparisons only}{
-\code{Discharge_Disposition}, \code{DischargeDispositionUpdates} and
+\code{DischargeDisposition}, \code{DischargeDispositionUpdates} and
 \code{Discharge_Date_Time}, pulled alongside \code{DispositionCategory} and
 \code{C_Death} to check the disposition and death logic.}
 \item{Everything else}{The remaining fields that have a rule, including
@@ -190,7 +190,7 @@ discharge instead of tracking the ED-to-inpatient transition as one
 continuous record. The result is two records sharing the same
 \code{facility_col} x \code{visit_col} key: one correctly showing \code{HasBeenE = 1},
 one showing \code{HasBeenAdmitted = 1} and \code{HasBeenE = 0}, that otherwise
-look unrelated. The ED record's fields (e.g. \code{Discharge_Disposition},
+look unrelated. The ED record's fields (e.g. \code{DischargeDisposition},
 \code{CCDD}, \code{C_Death}) reflect only what was known at ED discharge, not the
 outcome of the encounter that actually continued (an ED record closed as
 \code{DISCHARGED} can sit beside an inpatient record that ends in a death or a
@@ -244,7 +244,7 @@ merged row shows \code{HasBeenAdmitted = 1} when either record does.
 \code{DispositionCategory} and \code{C_Death} follow the rules in the next
 section.}
 \item{Text and codes}{Chief complaint, discharge diagnosis,
-\code{Discharge_Disposition}, triage notes, procedure, medication and
+\code{DischargeDisposition}, triage notes, procedure, medication and
 problem lists, the physician and insurance company identifiers (which
 belong to the encounter, not the patient), and similar fields keep
 \strong{both} records' values, joined
@@ -310,7 +310,7 @@ a death. Each field is derived from the other, so this can change a \code{"No"}
 or a category that both records carried. The rule also covers a record with
 no linked counterpart: a standalone ED visit with \code{C_Death} affirmative and
 a \code{DISCHARGED} category becomes \code{DECEASED}, just as it would if it also
-carried \code{HasBeenAdmitted}. For fatal episodes, \code{Discharge_Disposition}
+carried \code{HasBeenAdmitted}. For fatal episodes, \code{DischargeDisposition}
 keeps a recognized fatal code or label from the source records, preferring
 the inpatient pull when both supply one. If neither supplies one, the
 value becomes \code{DECEASED}. This takes precedence over merge overrides.
@@ -334,7 +334,7 @@ other row's informative value unless the accumulated text (\code{"; "}-
 separated) already contains it as whole words or whole codes, so
 complaint text or a diagnosis or SNOMED code present in one record but
 not the other is kept (\code{"fall"} is not found in \code{"waterfall"}, nor
-\code{"R10.9"} in \code{"R10.90"}). The exception is \code{Discharge_Disposition} in a
+\code{"R10.9"} in \code{"R10.90"}). The exception is \code{DischargeDisposition} in a
 fatal episode, which keeps one fatal value (see "Deaths and the
 disposition").}
 \item{\code{"union_delimited"}}{Splits each row's value on \code{merge_delimiter},
@@ -366,7 +366,7 @@ back to the primary row's value.}
 above.}
 \item{\code{"follow_severity"}}{Takes the value from the same record whose
 \code{prefer_severity} field won, so a companion field such as
-\code{Discharge_Disposition} agrees with the category. If that record has no
+\code{DischargeDisposition} agrees with the category. If that record has no
 value for the field, or no \code{prefer_severity} field is present, the
 \code{"prefer_admission"} value is used instead (so the two can then
 differ, rather than dropping a value that is known).}
@@ -637,7 +637,7 @@ inpatient_clean <- essence_inpatient |> dedupe(order_by = Arrived_Date_Time)
 
 episodes_full <- link_encounters(
   ed_clean, inpatient_clean,
-  merge_fields = c(Discharge_Disposition = "follow_severity")
+  merge_fields = c(DischargeDisposition = "follow_severity")
 )
 }
 

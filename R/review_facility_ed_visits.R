@@ -159,7 +159,7 @@ review_facility_ed_visits <- function(
   data <- clean_input_names(
     data,
     c(
-      facility_names(facility_col_sym),
+      facility_names(facility_col_sym, names(data)),
       rlang::as_string(rlang::ensym(facility_type_col)),
       as_string_or_null(capture_col_sym(date_quo, "date_col"))
     )

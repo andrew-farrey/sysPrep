@@ -42,6 +42,8 @@
 #'   [resolve_col()].
 #' @param verbose Logical. Whether to emit informational messages.
 #' @param fac_col_str,visit_col_str Names of the facility and visit columns.
+#' @param biosense_sym The user's `biosense_col` as a symbol, or `NULL`.
+#' @param data_names The column names of the input before cleaning.
 #' @param cols The list returned by `resolve_classification_cols()`.
 #' @param patient_class The list returned by `resolve_patient_class_col()`.
 #' @param visit_groups The data frame returned by `summarize_visit_groups()`.
@@ -58,6 +60,7 @@
 #' @keywords internal
 resolve_classification_cols <- function(
   data_clean,
+  biosense_sym = NULL,
   call = rlang::caller_env()
 ) {
   required_cols <- c(
@@ -75,6 +78,11 @@ resolve_classification_cols <- function(
     date = "Date",
     pid = "C_Unique_Patient_ID"
   )
+  if (!is.null(biosense_sym)) {
+    candidates$biosense <- rlang::as_string(
+      resolve_col(data_clean, biosense_sym, call = call)
+    )
+  }
   resolved_cols <- lapply(
     candidates,
     function(cols) {
@@ -112,6 +120,25 @@ resolve_classification_cols <- function(
     date = rlang::as_string(resolved_cols$date),
     pid = rlang::as_string(resolved_cols$pid)
   )
+}
+
+#' @rdname resolve_classification_cols
+check_one_biosense_spelling <- function(
+  data_names,
+  call = rlang::caller_env()
+) {
+  other <- data_names[!startsWith(data_names, ".")]
+  cleaned <- vapply(other, janitor::make_clean_names, character(1))
+  found <- other[cleaned %in% c("c_bio_sense_id", "c_biosense_id")]
+  if (length(found) > 1L) {
+    cli::cli_abort(
+      c(
+        "`data` has more than one record ID column: {.val {found}}.",
+        "i" = "Name the one to use in {.arg biosense_col}."
+      ),
+      call = call
+    )
+  }
 }
 
 #' @rdname resolve_classification_cols

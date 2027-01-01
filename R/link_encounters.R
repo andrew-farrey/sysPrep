@@ -46,7 +46,7 @@
 #'     the columns are carried through linkage and relied on there, not that
 #'     each rule has been validated.}
 #'   \item{Exercised on real pulls in exploratory comparisons only}{
-#'     `Discharge_Disposition`, `DischargeDispositionUpdates` and
+#'     `DischargeDisposition`, `DischargeDispositionUpdates` and
 #'     `Discharge_Date_Time`, pulled alongside `DispositionCategory` and
 #'     `C_Death` to check the disposition and death logic.}
 #'   \item{Everything else}{The remaining fields that have a rule, including
@@ -87,7 +87,7 @@
 #' continuous record. The result is two records sharing the same
 #' `facility_col` x `visit_col` key: one correctly showing `HasBeenE = 1`,
 #' one showing `HasBeenAdmitted = 1` and `HasBeenE = 0`, that otherwise
-#' look unrelated. The ED record's fields (e.g. `Discharge_Disposition`,
+#' look unrelated. The ED record's fields (e.g. `DischargeDisposition`,
 #' `CCDD`, `C_Death`) reflect only what was known at ED discharge, not the
 #' outcome of the encounter that actually continued (an ED record closed as
 #' `DISCHARGED` can sit beside an inpatient record that ends in a death or a
@@ -141,7 +141,7 @@
 #'     `DispositionCategory` and `C_Death` follow the rules in the next
 #'     section.}
 #'   \item{Text and codes}{Chief complaint, discharge diagnosis,
-#'     `Discharge_Disposition`, triage notes, procedure, medication and
+#'     `DischargeDisposition`, triage notes, procedure, medication and
 #'     problem lists, the physician and insurance company identifiers (which
 #'     belong to the encounter, not the patient), and similar fields keep
 #'     **both** records' values, joined
@@ -208,7 +208,7 @@
 #' or a category that both records carried. The rule also covers a record with
 #' no linked counterpart: a standalone ED visit with `C_Death` affirmative and
 #' a `DISCHARGED` category becomes `DECEASED`, just as it would if it also
-#' carried `HasBeenAdmitted`. For fatal episodes, `Discharge_Disposition`
+#' carried `HasBeenAdmitted`. For fatal episodes, `DischargeDisposition`
 #' keeps a recognized fatal code or label from the source records, preferring
 #' the inpatient pull when both supply one. If neither supplies one, the
 #' value becomes `DECEASED`. This takes precedence over merge overrides.
@@ -231,7 +231,7 @@
 #'     separated) already contains it as whole words or whole codes, so
 #'     complaint text or a diagnosis or SNOMED code present in one record but
 #'     not the other is kept (`"fall"` is not found in `"waterfall"`, nor
-#'     `"R10.9"` in `"R10.90"`). The exception is `Discharge_Disposition` in a
+#'     `"R10.9"` in `"R10.90"`). The exception is `DischargeDisposition` in a
 #'     fatal episode, which keeps one fatal value (see "Deaths and the
 #'     disposition").}
 #'   \item{`"union_delimited"`}{Splits each row's value on `merge_delimiter`,
@@ -263,7 +263,7 @@
 #'     above.}
 #'   \item{`"follow_severity"`}{Takes the value from the same record whose
 #'     `prefer_severity` field won, so a companion field such as
-#'     `Discharge_Disposition` agrees with the category. If that record has no
+#'     `DischargeDisposition` agrees with the category. If that record has no
 #'     value for the field, or no `prefer_severity` field is present, the
 #'     `"prefer_admission"` value is used instead (so the two can then
 #'     differ, rather than dropping a value that is known).}
@@ -582,7 +582,7 @@
 #'
 #' episodes_full <- link_encounters(
 #'   ed_clean, inpatient_clean,
-#'   merge_fields = c(Discharge_Disposition = "follow_severity")
+#'   merge_fields = c(DischargeDisposition = "follow_severity")
 #' )
 #' }
 #'
@@ -632,14 +632,14 @@ link_encounters <- function(
   )
 
   # Normalize both pulls and resolve the key columns. Every column read by
-  # name is listed, so a look-alike cannot take its place. The two discharge
-  # disposition spellings are both real ESSENCE fields and are left alone ----
+  # name is listed, so a look-alike cannot take its place ----
   read_cols <- c(
-    facility_names(facility_col_sym),
+    facility_names(facility_col_sym, names(ed_data)),
     rlang::as_string(rlang::ensym(visit_col)),
     as_string_or_null(fallback_col_sym_input),
     "C_Death",
     "DispositionCategory",
+    "DischargeDisposition",
     "HasBeenE",
     "HasBeenAdmitted",
     "HasBeenI",

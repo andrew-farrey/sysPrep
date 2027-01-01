@@ -368,7 +368,7 @@ test_that("link_encounters() aborts on a merge_fields name that matches no merge
     Visit_ID = "V1",
     HasBeenE = 1L,
     HasBeenAdmitted = 0L,
-    Discharge_Disposition = "Home",
+    DischargeDisposition = "Home",
     Date = "2023-01-01",
     Time = "08:00:00"
   )
@@ -392,7 +392,7 @@ test_that("link_encounters() aborts on a merge_fields name that matches no merge
     suppressMessages(link_encounters(
       ed,
       ed[0L, ],
-      merge_fields = c(Discharge_Disposition = "prefer_primary")
+      merge_fields = c(DischargeDisposition = "prefer_primary")
     ))
   )
 })
@@ -406,7 +406,7 @@ test_that("follow_severity takes companion text from the record that names a dea
       HasBeenAdmitted = hba,
       C_Death = death,
       DispositionCategory = "DISCHARGED",
-      Discharge_Disposition = text,
+      DischargeDisposition = text,
       Date = "2023-01-01",
       Time = "08:00:00"
     )
@@ -414,7 +414,7 @@ test_that("follow_severity takes companion text from the record that names a dea
   result <- suppressMessages(link_encounters(
     pull(1L, 0L, "Yes", "Expired"),
     pull(0L, 1L, "No", "Home"),
-    merge_fields = c(Discharge_Disposition = "follow_severity")
+    merge_fields = c(DischargeDisposition = "follow_severity")
   ))
   expect_equal(result$disposition_category, "DECEASED")
   expect_equal(result$c_death, "Yes")
@@ -475,7 +475,7 @@ test_that("follow_severity still works when the data has no C_Death column", {
       HasBeenE = hbe,
       HasBeenAdmitted = hba,
       DispositionCategory = category,
-      Discharge_Disposition = text,
+      DischargeDisposition = text,
       Date = "2023-01-01",
       Time = "08:00:00"
     )
@@ -483,7 +483,7 @@ test_that("follow_severity still works when the data has no C_Death column", {
   result <- suppressMessages(link_encounters(
     pull(1L, 0L, "DISCHARGED", "Home"),
     pull(0L, 1L, "DECEASED", "Expired"),
-    merge_fields = c(Discharge_Disposition = "follow_severity")
+    merge_fields = c(DischargeDisposition = "follow_severity")
   ))
   expect_false("c_death" %in% names(result))
   expect_equal(result$disposition_category, "DECEASED")
@@ -1009,7 +1009,7 @@ test_that("link_encounters() applies prefer_yes to c_death in collapsed output",
   expect_equal(result$c_death, "Yes")
 })
 
-test_that("link_encounters() keeps a fatal Discharge_Disposition under either merge strategy", {
+test_that("link_encounters() keeps a fatal DischargeDisposition under either merge strategy", {
   fixture <- make_readmit_merge_data()
   result <- suppressMessages(
     link_encounters(fixture$ed_data, fixture$inpatient_admission_data)
@@ -1023,7 +1023,7 @@ test_that("link_encounters() keeps a fatal Discharge_Disposition under either me
     link_encounters(
       fixture$ed_data,
       fixture$inpatient_admission_data,
-      merge_fields = c(Discharge_Disposition = "follow_severity")
+      merge_fields = c(DischargeDisposition = "follow_severity")
     )
   )
   expect_equal(followed$discharge_disposition, "Expired")
@@ -1321,36 +1321,36 @@ test_that("merge_follow_severity() takes the value from the winning record, else
   )
 })
 
-test_that("Discharge_Disposition comes from the record that supplied DispositionCategory", {
+test_that("DischargeDisposition comes from the record that supplied DispositionCategory", {
   fixture <- make_readmit_merge_data()
   fixture$inpatient_admission_data$DispositionCategory <- "TRANSFERRED"
   fixture$inpatient_admission_data$C_Death <- "No"
-  fixture$inpatient_admission_data$Discharge_Disposition <-
+  fixture$inpatient_admission_data$DischargeDisposition <-
     "Transferred to another facility"
   result <- suppressMessages(
     link_encounters(
       fixture$ed_data,
       fixture$inpatient_admission_data,
-      merge_fields = c(Discharge_Disposition = "follow_severity")
+      merge_fields = c(DischargeDisposition = "follow_severity")
     )
   )
   expect_equal(result$disposition_category, "TRANSFERRED")
   expect_equal(result$discharge_disposition, "Transferred to another facility")
 })
 
-test_that("Discharge_Disposition follows DispositionCategory to the ED record when it wins", {
+test_that("DischargeDisposition follows DispositionCategory to the ED record when it wins", {
   fixture <- make_readmit_merge_data()
   fixture$ed_data$HasBeenAdmitted <- 1L
   fixture$ed_data$DispositionCategory <- "DECEASED"
-  fixture$ed_data$Discharge_Disposition <- "Expired"
+  fixture$ed_data$DischargeDisposition <- "Expired"
   fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
-  fixture$inpatient_admission_data$Discharge_Disposition <-
+  fixture$inpatient_admission_data$DischargeDisposition <-
     "Discharged to home"
   result <- suppressMessages(
     link_encounters(
       fixture$ed_data,
       fixture$inpatient_admission_data,
-      merge_fields = c(Discharge_Disposition = "follow_severity")
+      merge_fields = c(DischargeDisposition = "follow_severity")
     )
   )
   expect_equal(result$disposition_category, "DECEASED")
@@ -1359,7 +1359,7 @@ test_that("Discharge_Disposition follows DispositionCategory to the ED record wh
 
 test_that("a fatal episode with no fatal discharge value uses DECEASED", {
   fixture <- make_readmit_merge_data()
-  fixture$inpatient_admission_data$Discharge_Disposition <- NA_character_
+  fixture$inpatient_admission_data$DischargeDisposition <- NA_character_
   result <- suppressMessages(
     link_encounters(fixture$ed_data, fixture$inpatient_admission_data)
   )
@@ -1373,7 +1373,7 @@ test_that("follow_severity falls back to prefer_admission when no prefer_severit
     link_encounters(
       fixture$ed_data,
       fixture$inpatient_admission_data,
-      merge_fields = c(Discharge_Disposition = "follow_severity")
+      merge_fields = c(DischargeDisposition = "follow_severity")
     )
   )
   expect_equal(result$discharge_disposition, "Expired")
@@ -1406,9 +1406,9 @@ test_that("an ED ADMIT gives way to the inpatient record's DISCHARGED whatever t
     fixture <- make_readmit_merge_data()
     fixture$ed_data$HasBeenAdmitted <- ed_admitted
     fixture$ed_data$DispositionCategory <- "ADMIT"
-    fixture$ed_data$Discharge_Disposition <- "Admitted to inpatient"
+    fixture$ed_data$DischargeDisposition <- "Admitted to inpatient"
     fixture$inpatient_admission_data$DispositionCategory <- "DISCHARGED"
-    fixture$inpatient_admission_data$Discharge_Disposition <-
+    fixture$inpatient_admission_data$DischargeDisposition <-
       "Discharged home"
     fixture$inpatient_admission_data$C_Death <- "No"
     result <- suppressMessages(
@@ -1425,7 +1425,7 @@ test_that("an ED ADMIT gives way to the inpatient record's DISCHARGED whatever t
 test_that("an ED DISCHARGED followed by an inpatient ADMIT merges to ADMIT", {
   fixture <- make_readmit_merge_data()
   fixture$inpatient_admission_data$DispositionCategory <- "ADMIT"
-  fixture$inpatient_admission_data$Discharge_Disposition <-
+  fixture$inpatient_admission_data$DischargeDisposition <-
     "Admitted to inpatient"
   fixture$inpatient_admission_data$C_Death <- "No"
   result <- suppressMessages(
@@ -1941,7 +1941,7 @@ make_contract_pulls <- function() {
     HasBeenAdmitted = c(0L, 1L, 0L, 0L),
     CCDD = c("cc_a|dd_a", "cc_b|dd_b", "cc_c|dd_c", "cc_d|dd_d"),
     C_Death = "No",
-    Discharge_Disposition = "Discharged",
+    DischargeDisposition = "Discharged",
     C_Visit_Date_Time = c(
       "2026-01-01 08:00:00",
       "2026-01-02 08:00:00",
@@ -1958,7 +1958,7 @@ make_contract_pulls <- function() {
     HasBeenAdmitted = 1L,
     CCDD = c("cc_b|dd_b", "cc_x|dd_x", "cc_y|dd_y", "cc_z|dd_z"),
     C_Death = c("No", "Yes", "No", "No"),
-    Discharge_Disposition = c("Discharged", "Expired", "Home", "Home"),
+    DischargeDisposition = c("Discharged", "Expired", "Home", "Home"),
     C_Visit_Date_Time = c(
       "2026-01-02 08:00:00",
       "2026-01-03 20:00:00",
@@ -2006,7 +2006,7 @@ test_that("standalone inpatient admissions are neither changed nor dropped", {
     expect_equal(row$.episode_n_rows, 1L)
     expect_equal(row$ccdd, src$CCDD)
     expect_equal(row$c_death, src$C_Death)
-    expect_equal(row$discharge_disposition, src$Discharge_Disposition)
+    expect_equal(row$discharge_disposition, src$DischargeDisposition)
     expect_equal(c(row$has_been_e, row$has_been_admitted), c(0L, 1L))
   }
 })

@@ -174,3 +174,63 @@ test_that("link_encounters() rejects a missing HasBeenE in the inpatient pull", 
     "must be 0 or 1"
   )
 })
+
+biosense_pull <- function() {
+  data.frame(
+    Hospital = "1",
+    Visit_ID = "V1",
+    c_bio_sense_id = c("A", "B"),
+    c_biosense_id = "X",
+    Date = "2026-01-01",
+    C_Unique_Patient_ID = "P"
+  )
+}
+
+test_that("classify_duplicates() requires biosense_col when two spellings exist", {
+  x <- biosense_pull()
+  expect_error(classify_duplicates(x, verbose = FALSE), "biosense_col")
+  ids <- function(col) {
+    classify_duplicates(
+      x,
+      biosense_col = {{ col }},
+      return_format = "tibble",
+      verbose = FALSE
+    )$n_biosense_ids
+  }
+  expect_identical(ids(c_bio_sense_id), 2L)
+  expect_identical(ids(c_biosense_id), 1L)
+  names(x)[3] <- "C_BioSense_ID"
+  expect_error(classify_duplicates(x, verbose = FALSE), "biosense_col")
+  expect_identical(ids(C_BioSense_ID), 2L)
+})
+
+test_that("only the facility column in use is checked for look-alikes", {
+  x <- data.frame(
+    Hospital = "1",
+    hospitalName = "A",
+    hospital_name = "B",
+    Visit_ID = c("V1", "V2")
+  )
+  expect_identical(nrow(dedupe(x, verbose = FALSE)), 2L)
+  expect_error(
+    dedupe(x, facility_col = HospitalName, verbose = FALSE),
+    "more than one column"
+  )
+})
+
+test_that("two arguments cannot name different look-alike columns", {
+  x <- data.frame(Hospital = "1", VisitID = 2:1, visit_id = "X")
+  expect_error(
+    dedupe(x, visit_col = visit_id, order_by = VisitID, verbose = FALSE),
+    "different columns"
+  )
+})
+
+test_that("a dot-prefixed column never takes a real column's name", {
+  x <- data.frame(C_Death = "Yes", .c_death = "No", check.names = FALSE)
+  expect_identical(names(clean_names_safe(x)), c("c_death", ".c_death"))
+  expect_identical(
+    names(clean_input_names(x, "C_Death")),
+    c("c_death", ".c_death")
+  )
+})

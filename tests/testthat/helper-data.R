@@ -128,7 +128,7 @@ make_readmit_merge_data <- function(discharge = "Expired") {
     CCDDParsed = "abdominal pain|R10.9",
     CCDDCategory_flat = "GI;Pain",
     C_Death = "No",
-    Discharge_Disposition = "Discharged to home",
+    DischargeDisposition = "Discharged to home",
     DispositionCategory = "DISCHARGED"
   )
 
@@ -147,7 +147,7 @@ make_readmit_merge_data <- function(discharge = "Expired") {
     CCDDParsed = "opioid overdose|T40.6",
     CCDDCategory_flat = "Overdose;Toxicology",
     C_Death = "Yes",
-    Discharge_Disposition = discharge,
+    DischargeDisposition = discharge,
     DispositionCategory = "DECEASED"
   )
 

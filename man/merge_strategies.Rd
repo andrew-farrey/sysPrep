@@ -191,7 +191,7 @@ episode, so the two fields never disagree. This holds for every
 episode, including a record with no linked counterpart.}
 \item{\code{follow_severity}}{The value from the same record whose
 \code{prefer_severity} field won (the first such field in \code{merge_fields}),
-so a companion field such as \code{Discharge_Disposition} comes from the
+so a companion field such as \code{DischargeDisposition} comes from the
 record that supplied \code{DispositionCategory}. If that record has no
 value for the field, or there is no \code{prefer_severity} field, the
 \code{prefer_admission} value is used instead, so the two fields can then

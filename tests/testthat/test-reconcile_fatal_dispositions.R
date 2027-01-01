@@ -42,13 +42,13 @@ test_that("only complete mapped discharge values establish death across pulls", 
     Time = "10:00:00",
     C_Death = "No",
     DispositionCategory = "ADMIT",
-    Discharge_Disposition = "Home"
+    DischargeDisposition = "Home"
   )
   ip <- dplyr::mutate(
     ed,
     HasBeenE = 0L,
     HasBeenAdmitted = 1L,
-    Discharge_Disposition = c("20", "Expired", "21", "Not expired")
+    DischargeDisposition = c("20", "Expired", "21", "Not expired")
   )
   for (out in list(
     reconcile_fatal_dispositions(ip, verbose = FALSE),
@@ -66,7 +66,7 @@ test_that("only complete mapped discharge values establish death across pulls", 
 test_that("the death rule works in both directions and preserves missingness", {
   visits <- data.frame(
     C_Death = factor(c(" Yes ", " 1 ", "TRUE", "No", NA, "0")),
-    Discharge_Disposition = factor(c("Home", "21", NA, "Home", NA, "Home")),
+    DischargeDisposition = factor(c("Home", "21", NA, "Home", NA, "Home")),
     DispositionCategory = c("ADMIT", NA, "UNKNOWN", "ADMIT", NA, "DECEASED")
   )
   expect_message(
@@ -79,7 +79,7 @@ test_that("the death rule works in both directions and preserves missingness", {
     c(" Yes ", " 1 ", "TRUE", "No", NA, "Yes")
   )
   expect_equal(
-    out$Discharge_Disposition,
+    out$DischargeDisposition,
     c(rep("DECEASED", 3), "Home", NA, "DECEASED")
   )
   expect_equal(

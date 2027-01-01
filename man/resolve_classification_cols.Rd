@@ -2,6 +2,7 @@
 % Please edit documentation in R/utils-classify.R
 \name{resolve_classification_cols}
 \alias{resolve_classification_cols}
+\alias{check_one_biosense_spelling}
 \alias{resolve_patient_class_col}
 \alias{summarize_visit_groups}
 \alias{classify_dup_type}
@@ -9,7 +10,13 @@
 \alias{summarize_dup_overall}
 \title{Stages of classify_duplicates()}
 \usage{
-resolve_classification_cols(data_clean, call = rlang::caller_env())
+resolve_classification_cols(
+  data_clean,
+  biosense_sym = NULL,
+  call = rlang::caller_env()
+)
+
+check_one_biosense_spelling(data_names, call = rlang::caller_env())
 
 resolve_patient_class_col(data_clean, verbose)
 
@@ -31,8 +38,12 @@ summarize_dup_overall(dup_rows)
 \arguments{
 \item{data_clean}{A data frame already passed through \code{\link[=clean_names_safe]{clean_names_safe()}}.}
 
+\item{biosense_sym}{The user's \code{biosense_col} as a symbol, or \code{NULL}.}
+
 \item{call}{The environment errors are attributed to; see
 \code{\link[=resolve_col]{resolve_col()}}.}
+
+\item{data_names}{The column names of the input before cleaning.}
 
 \item{verbose}{Logical. Whether to emit informational messages.}
 

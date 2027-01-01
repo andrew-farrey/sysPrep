@@ -11,7 +11,8 @@ classify_duplicates(
   facility_col = NULL,
   visit_col = Visit_ID,
   return_format = c("list", "tibble"),
-  verbose = TRUE
+  verbose = TRUE,
+  biosense_col = NULL
 )
 
 \method{format}{essence_dup_classified}(x, ...)
@@ -46,6 +47,9 @@ names and post-\code{\link[janitor:clean_names]{janitor::clean_names()}} equival
 \item{verbose}{Logical. If \code{FALSE}, suppresses informational messages
 (\code{rlang::inform()}); warnings and errors are always shown regardless.
 Defaults to \code{TRUE}.}
+
+\item{biosense_col}{The column holding \code{C_BioSense_ID}, unquoted. Needed only
+when more than one spelling of it is present; the default \code{NULL} finds it.}
 
 \item{x}{An \code{essence_dup_classified} object, as returned by
 \code{classify_duplicates()} with \code{return_format = "list"}.}
@@ -91,7 +95,9 @@ issues in a specific pull.
 \subsection{Columns used}{
 
 Required: \code{facility_col}, \code{visit_col}, \code{C_BioSense_ID}, \code{Date},
-\code{C_Unique_Patient_ID}. Optional: \code{C_Patient_Class} (enables
+\code{C_Unique_Patient_ID}. If the data holds the record ID under more than one
+spelling (for example \code{c_bio_sense_id} and \code{c_biosense_id}), name the one
+to use in \code{biosense_col}. Optional: \code{C_Patient_Class} (enables
 \code{patient_class_change} detection).
 }
 
